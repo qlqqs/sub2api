@@ -18,7 +18,7 @@
     "sha": "f53641e53c8da5efd959595c1eac696bdc0a3a57",
     "meaning": "scope dispositions cover every first-parent unit; NOT all patches technically reviewed/tested/integrated"
   },
-  "last_event_seq": 458,
+  "last_event_seq": 459,
   "latest_screening": {
     "id": "2026-12-01-screening-round-2",
     "task_path": ".trellis/tasks/12-01-upstream-screening-round-2",
@@ -40,7 +40,7 @@
     ],
     "pushed": true,
     "pushed_custom_head": "7f7215f7a3808e1ff34e13e1444966f44fd5c19e",
-    "deployed": false,
+    "deployed": true,
     "manifest_sha256": "ddf7c0050c35073233119ccba1b6e08fbcdda6e88acbeaba6b6aa1a5fd816e95",
     "evidence": ".trellis/tasks/12-01-upstream-screening-round-2/implement.md",
     "validation_evidence": ".trellis/tasks/12-01-upstream-screening-round-2/verification/last-five-validation.json",
@@ -55,14 +55,15 @@
     ],
     "product_commit": "a1c1d4d86adc1989533f4296f0bc3de85f585c12",
     "candidate_branch_removed": true,
-    "candidate_worktree_removed": true
+    "candidate_worktree_removed": true,
+    "release_head": "444594aa2b54ce1073da44f3cbdd35f8dcc43d35"
   },
   "integrated_custom_commits": [
     "b95be64f6d06a9c617b4690ac1f0d50c78366d4d",
     "5957c600052bee92c7feaf5fd22b7af9647413df",
     "a1c1d4d86adc1989533f4296f0bc3de85f585c12"
   ],
-  "shipped": false,
+  "shipped": true,
   "previous_runs": [
     {
       "id": "2026-10-27-maintenance",
@@ -224,7 +225,7 @@
       "status": "integrated",
       "pushed": true,
       "pushed_custom_head": "7f7215f7a3808e1ff34e13e1444966f44fd5c19e",
-      "deployed": false,
+      "deployed": true,
       "evidence": ".trellis/tasks/10-27-upstream-sync/verification/2026-12-01-execution.md",
       "integration_status": "integrated",
       "records_synchronized": true,
@@ -246,7 +247,8 @@
       ],
       "product_commit": "a1c1d4d86adc1989533f4296f0bc3de85f585c12",
       "candidate_branch_removed": true,
-      "candidate_worktree_removed": true
+      "candidate_worktree_removed": true,
+      "release_head": "444594aa2b54ce1073da44f3cbdd35f8dcc43d35"
     },
     {
       "id": "2026-12-01-round2-first-three",
@@ -263,7 +265,7 @@
       ],
       "pushed": true,
       "pushed_custom_head": "7f7215f7a3808e1ff34e13e1444966f44fd5c19e",
-      "deployed": false,
+      "deployed": true,
       "manifest_sha256": "1d63c75811a5d04162d3fd379168d0a4464b8201cea7bcb0cadb70fcf7646adb",
       "baseline_file_manifest_sha256": "bdb70b317af0418a7f692771ef88cfe27018867051e17fbb0020a1280f96c2d5",
       "evidence": ".trellis/tasks/12-01-upstream-screening-round-2/implement.md",
@@ -274,7 +276,8 @@
       "remaining_recommended_units": 8,
       "product_commit": "a1c1d4d86adc1989533f4296f0bc3de85f585c12",
       "candidate_branch_removed": true,
-      "candidate_worktree_removed": true
+      "candidate_worktree_removed": true,
+      "release_head": "444594aa2b54ce1073da44f3cbdd35f8dcc43d35"
     },
     {
       "id": "2026-12-01-round2-next-three",
@@ -291,7 +294,7 @@
       ],
       "pushed": true,
       "pushed_custom_head": "7f7215f7a3808e1ff34e13e1444966f44fd5c19e",
-      "deployed": false,
+      "deployed": true,
       "manifest_sha256": "9b9b036d0014466d440e5ac73db400df0327a422a5001815d75199e24498b581",
       "evidence": ".trellis/tasks/12-01-upstream-screening-round-2/implement.md",
       "validation_evidence": ".trellis/tasks/12-01-upstream-screening-round-2/verification/next-three-validation.json",
@@ -306,7 +309,8 @@
       ],
       "product_commit": "a1c1d4d86adc1989533f4296f0bc3de85f585c12",
       "candidate_branch_removed": true,
-      "candidate_worktree_removed": true
+      "candidate_worktree_removed": true,
+      "release_head": "444594aa2b54ce1073da44f3cbdd35f8dcc43d35"
     }
   ]
 }

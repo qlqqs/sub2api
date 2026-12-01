@@ -55,3 +55,11 @@ Go 1.27.4 全量 unit 和 integration 分别通过 58、52 个含测试包。全
 远端 `origin/sub2api-custom` 已从 `c859fa1e3` 快进到 `7f7215f7a`，包含 39 项上游更新的产品提交 `a1c1d4d86`。已通过 Git 远端引用和 GitHub API 核验。本次仅推送 custom 分支，未部署。
 
 GitHub 未为该提交创建 `Custom Image` 运行。手动触发返回 HTTP 422（`Actions has been disabled for this repository.`），镜像构建未启动。
+
+## 一号机部署
+
+[安全扫描](https://github.com/qlqqs/sub2api/actions/runs/46661400010) 与 [Custom Image](https://github.com/qlqqs/sub2api/actions/runs/46662204653) 均通过。固定镜像 `ghcr.io/qlqqs/sub2api:custom-444594a` 的 OCI revision 为 `444594aa2b54ce1073da44f3cbdd35f8dcc43d35`，摘要为 `sha256:5d80acc2b10b27070ce928134a6f33434f71650d80c8f0f8eeee94679a0c99d9`。前端审计沿用两项 xlsx 既有例外。
+
+2026-12-01，一号机主应用从 `91a7e363b` 更新到该镜像。14:32:33 UTC 开始停服，14:33:31 UTC 确认健康。两版之间无迁移文件变更，发布前无活动财务重算。清理本机 Go 编译缓存后，根盘可用空间从 403 MB 增至 44 GB。
+
+备份位于 `/root/sub2api-custom/backups/pre-upstream-maintenance-20261201T143233Z`。数据库和 data 备份可读，SHA256 校验通过，旧镜像已保留。发布后 compose 和环境配置匹配备份，主应用健康、重启 0 次，其他 33 个运行容器 ID 一致。回环端口 48080 的只读检查覆盖健康、首页、Nova、17 个同源静态资源、财务页面资源及未登录接口鉴权。未执行付费业务请求。

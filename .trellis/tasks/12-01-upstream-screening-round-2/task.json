@@ -23,7 +23,8 @@
     ".trellis/tasks/12-01-upstream-screening-round-2/verification/last-five-validation.json"
   ],
   "meta": {
-    "stage": "integrated",
+    "stage": "deployed",
+    "deployed_revision": "444594aa2b54ce1073da44f3cbdd35f8dcc43d35",
     "pushed_custom_head": "7f7215f7a3808e1ff34e13e1444966f44fd5c19e",
     "upstream_target": "f53641e53c8da5efd959595c1eac696bdc0a3a57",
     "custom_head": "c859fa1e3a2998c6d5db705d09c40fbe2d0aa91a",

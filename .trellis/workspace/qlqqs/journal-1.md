@@ -672,3 +672,7 @@ CI四项通过，已备份部署一号机sub2api-custom，运行revision核对�
 ## Session 32: 上游维护更新推送
 
 2026-12-01，远端 `origin/sub2api-custom` 已从 `c859fa1e3` 快进到 `7f7215f7a`，包含 39 项上游更新的产品提交 `a1c1d4d86`。已通过 Git 远端引用和 GitHub API 核验。本次仅推送 custom 分支，未部署。
+
+## Session 33: 一号机上游维护发布
+
+2026-12-01，安全扫描与镜像构建通过，`444594aa2` 已部署到一号机。主应用健康，其他 33 个容器 ID 一致。[发布及备份记录](../../tasks/12-01-upstream-screening-round-2/implement.md)

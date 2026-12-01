@@ -8,7 +8,7 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 32
+- **Total Sessions**: 33
 - **Last Active**: 2026-12-01
 <!-- @@@/auto:current-status -->
 
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~674 | Active |
+| `journal-1.md` | ~678 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 33 | 2026-12-01 | 一号机上游维护发布 | `444594aa2` | `sub2api-custom` |
 | 32 | 2026-12-01 | 上游维护更新推送 | `7f7215f7a` | `sub2api-custom` |
 | 31 | 2026-12-01 | 上游维护本地提交与候选清理 | `a1c1d4d86` | `sub2api-custom` |
 | 30 | 2026-12-01 | 第二轮最后五项与联合验收 | - | `sub2api-custom` |
