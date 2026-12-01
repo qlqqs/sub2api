@@ -49,3 +49,9 @@ Go 1.27.4 全量 unit 和 integration 分别通过 58、52 个含测试包。全
 两轮共 39 项（完整选入 31 项、部分选入 8 项）已在 `sub2api-custom` 提交为 `a1c1d4d86adc1989533f4296f0bc3de85f585c12`，父提交为 `c859fa1e3`。暂存区及提交中的 155 个产品文件均逐项匹配四份依次叠加的验收指纹。提交时复核了文件内容和差异范围，沿用此前测试结果。
 
 清理前已检查四个候选工作区各自的 117、126、133、155 文件快照，索引为空，分支无独有提交。已删除本地 `upstream-sync/2026-12-01`、`-round2`、`-round2b`、`-round2c` 对应的分支与工作区。保留 `sub2api-custom` 和纯上游 `main` 镜像。未推送或部署。
+
+## 推送记录
+
+远端 `origin/sub2api-custom` 已从 `c859fa1e3` 快进到 `7f7215f7a`，包含 39 项上游更新的产品提交 `a1c1d4d86`。已通过 Git 远端引用和 GitHub API 核验。本次仅推送 custom 分支，未部署。
+
+GitHub 未为该提交创建 `Custom Image` 运行。手动触发返回 HTTP 422（`Actions has been disabled for this repository.`），镜像构建未启动。

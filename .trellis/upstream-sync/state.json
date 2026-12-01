@@ -18,7 +18,7 @@
     "sha": "f53641e53c8da5efd959595c1eac696bdc0a3a57",
     "meaning": "scope dispositions cover every first-parent unit; NOT all patches technically reviewed/tested/integrated"
   },
-  "last_event_seq": 457,
+  "last_event_seq": 458,
   "latest_screening": {
     "id": "2026-12-01-screening-round-2",
     "task_path": ".trellis/tasks/12-01-upstream-screening-round-2",
@@ -38,7 +38,8 @@
     "target_commits": [
       "a1c1d4d86adc1989533f4296f0bc3de85f585c12"
     ],
-    "pushed": false,
+    "pushed": true,
+    "pushed_custom_head": "7f7215f7a3808e1ff34e13e1444966f44fd5c19e",
     "deployed": false,
     "manifest_sha256": "ddf7c0050c35073233119ccba1b6e08fbcdda6e88acbeaba6b6aa1a5fd816e95",
     "evidence": ".trellis/tasks/12-01-upstream-screening-round-2/implement.md",
@@ -221,7 +222,8 @@
       "candidate_worktree": "/home/qlqq/workspace/sub2api-upstream-20261201",
       "task_path": ".trellis/tasks/10-27-upstream-sync",
       "status": "integrated",
-      "pushed": false,
+      "pushed": true,
+      "pushed_custom_head": "7f7215f7a3808e1ff34e13e1444966f44fd5c19e",
       "deployed": false,
       "evidence": ".trellis/tasks/10-27-upstream-sync/verification/2026-12-01-execution.md",
       "integration_status": "integrated",
@@ -259,7 +261,8 @@
       "target_commits": [
         "a1c1d4d86adc1989533f4296f0bc3de85f585c12"
       ],
-      "pushed": false,
+      "pushed": true,
+      "pushed_custom_head": "7f7215f7a3808e1ff34e13e1444966f44fd5c19e",
       "deployed": false,
       "manifest_sha256": "1d63c75811a5d04162d3fd379168d0a4464b8201cea7bcb0cadb70fcf7646adb",
       "baseline_file_manifest_sha256": "bdb70b317af0418a7f692771ef88cfe27018867051e17fbb0020a1280f96c2d5",
@@ -286,7 +289,8 @@
       "target_commits": [
         "a1c1d4d86adc1989533f4296f0bc3de85f585c12"
       ],
-      "pushed": false,
+      "pushed": true,
+      "pushed_custom_head": "7f7215f7a3808e1ff34e13e1444966f44fd5c19e",
       "deployed": false,
       "manifest_sha256": "9b9b036d0014466d440e5ac73db400df0327a422a5001815d75199e24498b581",
       "evidence": ".trellis/tasks/12-01-upstream-screening-round-2/implement.md",
