@@ -8,88 +8,60 @@
     "kind": "imported_baseline"
   },
   "last_fetched": {
-    "sha": "d851a38477597157e78450d30af2d8504764d085",
-    "observed_at": "2026-10-31T07:16:04.679700+00:00",
-    "evidence": ".trellis/tasks/10-31-upstream-maintenance-six/verification/preflight.json",
-    "note": "upstream/main fetched during preceding read-only review; observation confirmed by git ls-remote in that turn"
+    "sha": "f53641e53c8da5efd959595c1eac696bdc0a3a57",
+    "observed_at": "2026-12-01T11:22:34.022368+00:00",
+    "evidence": ".trellis/tasks/10-27-upstream-sync/verification/2026-12-01-execution.md"
   },
-  "local_main_sha": "d851a38477597157e78450d30af2d8504764d085",
+  "local_main_sha": "f53641e53c8da5efd959595c1eac696bdc0a3a57",
   "origin_main_pushed": false,
   "last_contiguous_reviewed": {
-    "sha": "d851a38477597157e78450d30af2d8504764d085",
+    "sha": "f53641e53c8da5efd959595c1eac696bdc0a3a57",
     "meaning": "scope dispositions cover every first-parent unit; NOT all patches technically reviewed/tested/integrated"
   },
-  "last_event_seq": 97,
+  "last_event_seq": 457,
+  "latest_screening": {
+    "id": "2026-12-01-screening-round-2",
+    "task_path": ".trellis/tasks/12-01-upstream-screening-round-2",
+    "status": "screening_complete",
+    "event_seq": 389
+  },
   "active_run": {
-    "id": "2026-10-31-six",
-    "custom_base_sha": "27d51f9b594d430efcf40570a6ce04063e09701e",
-    "candidate_worktree": "/home/qlqq/workspace/sub2api-upstream-six",
-    "candidate_branch": "upstream-sync/2026-10-31-six",
-    "task_path": ".trellis/tasks/10-31-upstream-maintenance-six",
-    "status": "deployed_documented_quality_followups_open",
+    "id": "2026-12-01-round2-last-five",
+    "custom_base_sha": "c859fa1e3a2998c6d5db705d09c40fbe2d0aa91a",
+    "upstream_target": "f53641e53c8da5efd959595c1eac696bdc0a3a57",
+    "candidate_branch": "upstream-sync/2026-12-01-round2c",
+    "candidate_worktree": "/home/qlqq/workspace/sub2api-upstream-round2c",
+    "task_path": ".trellis/tasks/12-01-upstream-screening-round-2",
+    "status": "integrated",
+    "integration_status": "integrated",
     "records_synchronized": true,
-    "pushed": true,
-    "deployed": true,
-    "validation_summary": {
-      "backend_unit_focused_race_build_vet_module_verify": "passed",
-      "frontend_lint_typecheck_tests": "passed: 443 files / 3524 tests, Node24.22.1",
-      "local_build": "passed",
-      "local_e2e": "442/442 passed; exit0; Nova and Chat executed",
-      "browser_normal": "35 checks passed; CSP check failed; 3 baseline nonce/304 violations; exit1",
-      "browser_no_http_cache": "36/36 passed; 0 CSP violations; exit0 (control only)",
-      "production_audit": "exit1; three baseline highs remain; exception policy exit1",
-      "govulncheck_golangci_lint": "govulncheck not run; golangci-lint passed in CI",
-      "ci_unit_integration_lint_frontend_image": "passed: 41182664896",
-      "production_smoke": "server loopback full bodies + public health/auth GET and page/asset HEAD passed"
-    },
-    "evidence": ".trellis/tasks/10-31-upstream-maintenance-six/verification/release-report.md",
-    "quality_followups": [
-      "baseline follow-redirects + xlsx audit failures",
-      "baseline CSP nonce/304 mismatch"
+    "target_commits": [
+      "a1c1d4d86adc1989533f4296f0bc3de85f585c12"
     ],
-    "product_commit": "5957c600052bee92c7feaf5fd22b7af9647413df",
-    "pushed_custom_head": "5957c600052bee92c7feaf5fd22b7af9647413df",
-    "release_head": "5957c600052bee92c7feaf5fd22b7af9647413df",
-    "ci_run_id": 41182664896,
-    "deployment": {
-      "target": "七号机 sub2api-custom",
-      "directory": "/root/sub2api-custom",
-      "previous_revision": "27d51f9b594d430efcf40570a6ce04063e09701e",
-      "previous_image": "sha256:f64390731560730bc460b9e114dda77b67b160bc276cae2676717d43a8830f3d",
-      "image_tag": "ghcr.io/qlqqs/sub2api:custom-5957c60",
-      "image_digest": "sha256:117884bf31a4d3c84e71f36e7e944d0ab6f793380e18737646ac96efe0bc6652",
-      "revision": "5957c600052bee92c7feaf5fd22b7af9647413df",
-      "backup": "/root/sub2api-custom/backups/pre-upstream-six-20261031T081719Z",
-      "backups_verified": true,
-      "stopped_at": "2026-10-31T08:17:21Z",
-      "deployment_success_at": "2026-10-31T08:17:41Z",
-      "final_health_check_at": "2026-10-31T08:19:03Z",
-      "health": "healthy",
-      "restart_count": 0,
-      "config_unchanged": true,
-      "other_containers_unchanged": true,
-      "migration_history_unchanged": true,
-      "rollback_used": false,
-      "server_local_smoke": {
-        "result": "PASS",
-        "http_checks": 33,
-        "evidence": ".trellis/tasks/10-31-upstream-maintenance-six/verification/release-verification.json"
-      },
-      "public_smoke": {
-        "result": "PASS",
-        "http_checks": 7,
-        "scope": "health/auth GET and pages/static HEAD; not browser or full asset-body verification"
-      },
-      "startup_error_pattern_found": false,
-      "real_paid_inference_performed": false,
-      "production_business_writes_performed": false
-    }
+    "pushed": false,
+    "deployed": false,
+    "manifest_sha256": "ddf7c0050c35073233119ccba1b6e08fbcdda6e88acbeaba6b6aa1a5fd816e95",
+    "evidence": ".trellis/tasks/12-01-upstream-screening-round-2/implement.md",
+    "validation_evidence": ".trellis/tasks/12-01-upstream-screening-round-2/verification/last-five-validation.json",
+    "scope_decisions": {
+      "selected": 5
+    },
+    "remaining_recommended_units": 0,
+    "baseline_manifests": [
+      ".trellis/tasks/10-27-upstream-sync/verification/2026-12-01-candidate-files.json",
+      ".trellis/tasks/12-01-upstream-screening-round-2/verification/first-three-files.json",
+      ".trellis/tasks/12-01-upstream-screening-round-2/verification/next-three-files.json"
+    ],
+    "product_commit": "a1c1d4d86adc1989533f4296f0bc3de85f585c12",
+    "candidate_branch_removed": true,
+    "candidate_worktree_removed": true
   },
   "integrated_custom_commits": [
     "b95be64f6d06a9c617b4690ac1f0d50c78366d4d",
-    "5957c600052bee92c7feaf5fd22b7af9647413df"
+    "5957c600052bee92c7feaf5fd22b7af9647413df",
+    "a1c1d4d86adc1989533f4296f0bc3de85f585c12"
   ],
-  "shipped": true,
+  "shipped": false,
   "previous_runs": [
     {
       "id": "2026-10-27-maintenance",
@@ -176,6 +148,161 @@
         "real_paid_inference_performed": false,
         "production_business_writes_performed": false
       }
+    },
+    {
+      "id": "2026-10-31-six",
+      "custom_base_sha": "27d51f9b594d430efcf40570a6ce04063e09701e",
+      "candidate_worktree": "/home/qlqq/workspace/sub2api-upstream-six",
+      "candidate_branch": "upstream-sync/2026-10-31-six",
+      "task_path": ".trellis/tasks/10-31-upstream-maintenance-six",
+      "status": "deployed_documented_quality_followups_open",
+      "records_synchronized": true,
+      "pushed": true,
+      "deployed": true,
+      "validation_summary": {
+        "backend_unit_focused_race_build_vet_module_verify": "passed",
+        "frontend_lint_typecheck_tests": "passed: 443 files / 3524 tests, Node24.22.1",
+        "local_build": "passed",
+        "local_e2e": "442/442 passed; exit0; Nova and Chat executed",
+        "browser_normal": "35 checks passed; CSP check failed; 3 baseline nonce/304 violations; exit1",
+        "browser_no_http_cache": "36/36 passed; 0 CSP violations; exit0 (control only)",
+        "production_audit": "exit1; three baseline highs remain; exception policy exit1",
+        "govulncheck_golangci_lint": "govulncheck not run; golangci-lint passed in CI",
+        "ci_unit_integration_lint_frontend_image": "passed: 41182664896",
+        "production_smoke": "server loopback full bodies + public health/auth GET and page/asset HEAD passed"
+      },
+      "evidence": ".trellis/tasks/10-31-upstream-maintenance-six/verification/release-report.md",
+      "quality_followups": [
+        "baseline follow-redirects + xlsx audit failures",
+        "baseline CSP nonce/304 mismatch"
+      ],
+      "product_commit": "5957c600052bee92c7feaf5fd22b7af9647413df",
+      "pushed_custom_head": "5957c600052bee92c7feaf5fd22b7af9647413df",
+      "release_head": "5957c600052bee92c7feaf5fd22b7af9647413df",
+      "ci_run_id": 41182664896,
+      "deployment": {
+        "target": "七号机 sub2api-custom",
+        "directory": "/root/sub2api-custom",
+        "previous_revision": "27d51f9b594d430efcf40570a6ce04063e09701e",
+        "previous_image": "sha256:f64390731560730bc460b9e114dda77b67b160bc276cae2676717d43a8830f3d",
+        "image_tag": "ghcr.io/qlqqs/sub2api:custom-5957c60",
+        "image_digest": "sha256:117884bf31a4d3c84e71f36e7e944d0ab6f793380e18737646ac96efe0bc6652",
+        "revision": "5957c600052bee92c7feaf5fd22b7af9647413df",
+        "backup": "/root/sub2api-custom/backups/pre-upstream-six-20261031T081719Z",
+        "backups_verified": true,
+        "stopped_at": "2026-10-31T08:17:21Z",
+        "deployment_success_at": "2026-10-31T08:17:41Z",
+        "final_health_check_at": "2026-10-31T08:19:03Z",
+        "health": "healthy",
+        "restart_count": 0,
+        "config_unchanged": true,
+        "other_containers_unchanged": true,
+        "migration_history_unchanged": true,
+        "rollback_used": false,
+        "server_local_smoke": {
+          "result": "PASS",
+          "http_checks": 33,
+          "evidence": ".trellis/tasks/10-31-upstream-maintenance-six/verification/release-verification.json"
+        },
+        "public_smoke": {
+          "result": "PASS",
+          "http_checks": 7,
+          "scope": "health/auth GET and pages/static HEAD; not browser or full asset-body verification"
+        },
+        "startup_error_pattern_found": false,
+        "real_paid_inference_performed": false,
+        "production_business_writes_performed": false
+      }
+    },
+    {
+      "id": "2026-12-01-upstream",
+      "custom_base_sha": "c859fa1e3a2998c6d5db705d09c40fbe2d0aa91a",
+      "candidate_branch": "upstream-sync/2026-12-01",
+      "candidate_worktree": "/home/qlqq/workspace/sub2api-upstream-20261201",
+      "task_path": ".trellis/tasks/10-27-upstream-sync",
+      "status": "integrated",
+      "pushed": false,
+      "deployed": false,
+      "evidence": ".trellis/tasks/10-27-upstream-sync/verification/2026-12-01-execution.md",
+      "integration_status": "integrated",
+      "records_synchronized": true,
+      "manifest_sha256": "bdb70b317af0418a7f692771ef88cfe27018867051e17fbb0020a1280f96c2d5",
+      "target_commits": [
+        "a1c1d4d86adc1989533f4296f0bc3de85f585c12"
+      ],
+      "validation_evidence": ".trellis/tasks/10-27-upstream-sync/verification/2026-12-01-validation.json",
+      "scope_decisions": {
+        "selected_partial": 7,
+        "deferred": 191,
+        "selected": 21,
+        "delegated_out_of_scope": 23,
+        "skipped": 17
+      },
+      "quality_followups": [
+        "xlsx: two high findings under existing exception",
+        "External historical 442-case E2E harness unavailable in current workspace"
+      ],
+      "product_commit": "a1c1d4d86adc1989533f4296f0bc3de85f585c12",
+      "candidate_branch_removed": true,
+      "candidate_worktree_removed": true
+    },
+    {
+      "id": "2026-12-01-round2-first-three",
+      "custom_base_sha": "c859fa1e3a2998c6d5db705d09c40fbe2d0aa91a",
+      "upstream_target": "f53641e53c8da5efd959595c1eac696bdc0a3a57",
+      "candidate_branch": "upstream-sync/2026-12-01-round2",
+      "candidate_worktree": "/home/qlqq/workspace/sub2api-upstream-round2",
+      "task_path": ".trellis/tasks/12-01-upstream-screening-round-2",
+      "status": "integrated",
+      "integration_status": "integrated",
+      "records_synchronized": true,
+      "target_commits": [
+        "a1c1d4d86adc1989533f4296f0bc3de85f585c12"
+      ],
+      "pushed": false,
+      "deployed": false,
+      "manifest_sha256": "1d63c75811a5d04162d3fd379168d0a4464b8201cea7bcb0cadb70fcf7646adb",
+      "baseline_file_manifest_sha256": "bdb70b317af0418a7f692771ef88cfe27018867051e17fbb0020a1280f96c2d5",
+      "evidence": ".trellis/tasks/12-01-upstream-screening-round-2/implement.md",
+      "validation_evidence": ".trellis/tasks/12-01-upstream-screening-round-2/verification/first-three-validation.json",
+      "scope_decisions": {
+        "selected": 3
+      },
+      "remaining_recommended_units": 8,
+      "product_commit": "a1c1d4d86adc1989533f4296f0bc3de85f585c12",
+      "candidate_branch_removed": true,
+      "candidate_worktree_removed": true
+    },
+    {
+      "id": "2026-12-01-round2-next-three",
+      "custom_base_sha": "c859fa1e3a2998c6d5db705d09c40fbe2d0aa91a",
+      "upstream_target": "f53641e53c8da5efd959595c1eac696bdc0a3a57",
+      "candidate_branch": "upstream-sync/2026-12-01-round2b",
+      "candidate_worktree": "/home/qlqq/workspace/sub2api-upstream-round2b",
+      "task_path": ".trellis/tasks/12-01-upstream-screening-round-2",
+      "status": "integrated",
+      "integration_status": "integrated",
+      "records_synchronized": true,
+      "target_commits": [
+        "a1c1d4d86adc1989533f4296f0bc3de85f585c12"
+      ],
+      "pushed": false,
+      "deployed": false,
+      "manifest_sha256": "9b9b036d0014466d440e5ac73db400df0327a422a5001815d75199e24498b581",
+      "evidence": ".trellis/tasks/12-01-upstream-screening-round-2/implement.md",
+      "validation_evidence": ".trellis/tasks/12-01-upstream-screening-round-2/verification/next-three-validation.json",
+      "scope_decisions": {
+        "selected": 2,
+        "selected_partial": 1
+      },
+      "remaining_recommended_units": 5,
+      "baseline_manifests": [
+        ".trellis/tasks/10-27-upstream-sync/verification/2026-12-01-candidate-files.json",
+        ".trellis/tasks/12-01-upstream-screening-round-2/verification/first-three-files.json"
+      ],
+      "product_commit": "a1c1d4d86adc1989533f4296f0bc3de85f585c12",
+      "candidate_branch_removed": true,
+      "candidate_worktree_removed": true
     }
   ]
 }

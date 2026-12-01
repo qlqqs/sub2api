@@ -8,8 +8,8 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 25
-- **Last Active**: 2026-11-01
+- **Total Sessions**: 31
+- **Last Active**: 2026-12-01
 <!-- @@@/auto:current-status -->
 
 ---
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~646 | Active |
+| `journal-1.md` | ~670 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,12 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 31 | 2026-12-01 | 上游维护本地提交与候选清理 | `a1c1d4d86` | `sub2api-custom` |
+| 30 | 2026-12-01 | 第二轮最后五项与联合验收 | - | `sub2api-custom` |
+| 29 | 2026-12-01 | 第二轮协议、速率统计与账号刷新 | - | `sub2api-custom` |
+| 28 | 2026-12-01 | 第二轮前三项上游修复移入工作区 | - | `sub2api-custom` |
+| 27 | 2026-12-01 | 第二轮上游维护筛选 | - | `sub2api-custom` |
+| 26 | 2026-12-01 | 上游维护候选验证与工作区合入 | - | `sub2api-custom` |
 | 25 | 2026-11-01 | 部署团队与合伙人用户名/邮箱分列 | `91a7e363b` | `sub2api-custom` |
 | 24 | 2026-10-31 | 六项上游维护更新推送与七号机部署 | `5957c600052bee92c7feaf5fd22b7af9647413df` | `sub2api-custom` |
 | 23 | 2026-10-31 | 上游六项维护合入工作区：功能验证通过，质量跟进待处理 | - | `sub2api-custom` |

@@ -1,0 +1,61 @@
+{
+  "id": "upstream-screening-round-2",
+  "name": "upstream-screening-round-2",
+  "title": "第二轮上游维护筛选与候选计划",
+  "status": "completed",
+  "priority": "P2",
+  "creator": "qlqqs",
+  "assignee": "qlqqs",
+  "createdAt": "2026-12-01",
+  "parent": "10-27-upstream-sync",
+  "base_branch": "sub2api-custom",
+  "branch": "sub2api-custom",
+  "commit": "a1c1d4d86adc1989533f4296f0bc3de85f585c12",
+  "relatedFiles": [
+    ".trellis/tasks/12-01-upstream-screening-round-2/prd.md",
+    ".trellis/tasks/12-01-upstream-screening-round-2/inventory.tsv",
+    ".trellis/tasks/12-01-upstream-screening-round-2/implement.md",
+    ".trellis/tasks/12-01-upstream-screening-round-2/verification/first-three-files.json",
+    ".trellis/tasks/12-01-upstream-screening-round-2/verification/first-three-validation.json",
+    ".trellis/tasks/12-01-upstream-screening-round-2/verification/next-three-files.json",
+    ".trellis/tasks/12-01-upstream-screening-round-2/verification/next-three-validation.json",
+    ".trellis/tasks/12-01-upstream-screening-round-2/verification/last-five-files.json",
+    ".trellis/tasks/12-01-upstream-screening-round-2/verification/last-five-validation.json"
+  ],
+  "meta": {
+    "stage": "integrated",
+    "upstream_target": "f53641e53c8da5efd959595c1eac696bdc0a3a57",
+    "custom_head": "c859fa1e3a2998c6d5db705d09c40fbe2d0aa91a",
+    "candidate_manifest_sha256": "bdb70b317af0418a7f692771ef88cfe27018867051e17fbb0020a1280f96c2d5",
+    "recommended_units": [
+      "5146728d2",
+      "63751ea4d",
+      "1cae79565",
+      "86bae77da",
+      "1134f5dff",
+      "51a0e89b8",
+      "51e76a46c",
+      "6f34149c1",
+      "2ee66a660",
+      "b62833998",
+      "a912d13e6"
+    ],
+    "applied_units": [
+      "5146728d2f98b73330f5c316807e495f44182a7c",
+      "63751ea4de56e5204f2619d66e202efe441b7269",
+      "1cae79565a4b3f3a05d8ecf0afeb154dce1f287f",
+      "86bae77dab9f0955ddef242edc4a1a4639989edd",
+      "1134f5dffbf96b4c9a82d81e2ec4f93c5cabbf06",
+      "51a0e89b8b1ef6e9612073ae46f2e0da7a616aff",
+      "51e76a46c181ae93697f3a06702bc74ab4a45931",
+      "6f34149c15de58720157d2ad8b2228988a1bdb59",
+      "2ee66a660f2e5ff2a3762677ab070744d53adb22",
+      "b6283399860c0d854f34c58717597f45a3d1afcc",
+      "a912d13e62514cd4d6233126da0cd77bef901d2b"
+    ],
+    "remaining_recommended_units": 0,
+    "latest_candidate_manifest_sha256": "ddf7c0050c35073233119ccba1b6e08fbcdda6e88acbeaba6b6aa1a5fd816e95"
+  },
+  "worktree_path": "/home/qlqq/workspace/sub2api",
+  "completedAt": "2026-12-01"
+}

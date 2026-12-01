@@ -1,0 +1,215 @@
+unit_sha	prior_event_seq	queue	forward_check	reverse_check	previous_batch_overlap_files	migration_path	round_2	title
+45b51a8ac4e2096fa440788953b2038226bfc739	100	deferred	pass	fail	1	no	precheck_only	fix(grok): normalize delegated message input for Responses
+ccc2c161b5121d16fede588004ed05eb92d96f1b	101	deferred	pass	fail	0	no	precheck_only	fix(kimi): use short cooldown for concurrency-limit 403
+e320a1500be3eb546f85ab29876e38f9841c51df	103	deferred	pass	fail	0	no	precheck_only	fix(antigravity): neutralize stale system identities on forwarding
+ee74473e038b5c956897cda7aeb9903f3fa3138a	104	deferred	pass	fail	1	no	precheck_only	fix(openai): 透传放行空 instructions，响应回显按客户端原值还原
+6f92090d7f540efd88cd4b81e651120cb36e3ff5	105	delegated_out_of_scope	-	-	2	no	model_track	feat(openai): 生图账号按 1K/2K/4K 尺寸档位分流
+b9d6ff5ca2b2d34afcc4f6281de7beddd63f9959	106	deferred	fail	fail	1	no	precheck_only	feat(auth): 注册邮箱精确黑名单，保存时可批量禁用命中的已注册用户
+503617a82fa5b58e4bb1954fb98d4494233d9193	110	deferred	fail	fail	11	no	precheck_only	fix(backend): bound gateway resources and background work
+8e92c892b47f3f934f18ce63da4c4dcb75f0b6bd	111	delegated_out_of_scope	-	-	0	no	model_track	fix: GPT-5.5已不提供服务，默认导出模型改为GPT5.6-SOL
+c5ca149a3d856d92fa0b61bea276338be718c5db	114	deferred	pass	fail	0	no	precheck_only	feat(openai): allow disabling transport error cooldown
+b6283399860c0d854f34c58717597f45a3d1afcc	117	deferred	fail	fail	0	no	recommend	fix(apicompat): preserve buffered reasoning content
+2ee66a660f2e5ff2a3762677ab070744d53adb22	118	deferred	fail	fail	1	no	recommend	fix(responses): preserve message content fields in completed responses
+c70ef412e33f45a14eff16f5010efa6e8c4546ae	119	deferred	pass	fail	0	no	precheck_only	fix(antigravity): 账号测试发送管理员输入的提示词并允许模型作答 / Account test sends the admin's prompt and lets the model answer
+c86645c3b6d0f1e54654da7d824ac95b2d802533	120	deferred	pass	fail	0	no	precheck_only	fix(antigravity): INTERNAL 500 只冷却出错的图像模型，账号惩罚档位可配置 / Scope INTERNAL 500 penalties to image models; configurable account tiers
+1209e71e6d29f01494fdc3e7dce04659c385b21d	121	deferred	pass	fail	1	no	precheck_only	fix(openai): let error passthrough rules override the built-in body-limit 413
+9aaa72cabdf7b3b8866d7b84cc0dd3d36049c119	122	deferred	pass	fail	0	no	precheck_only	fix(gemini): preserve tool media in native function responses
+0ff31d7a99c1c6f514e48955fab109705e2c8ed6	123	delegated_out_of_scope	-	-	0	no	model_track	fix(openai): 打通 GPT Image 2.6 原生图片链路
+72c2acdcb92af7bded126cd41db45f7347494054	124	deferred	fail	fail	5	no	precheck_only	fix(gateway): report request body read timeouts as 408 and log read failures
+3c46c128330a8b4ad65025decf90d56155a08cc6	125	deferred	pass	fail	1	no	precheck_only	feat(antigravity): 按配额分组显示真实的 5 小时与每周窗口 / Show each quota group's real 5-hour and weekly window
+66ea4d311f44158d869892b097da69859d4563d3	126	deferred	pass	fail	0	no	precheck_only	fix(anthropic): preserve setup-token weekly usage without 5h limits
+52c83021e3c4d0e2021b2c1b2240888976106089	127	deferred	pass	fail	0	no	precheck_only	fix(antigravity): preserve direct Gemini streaming responses
+38029f3d2138047263ac2c1fcca9d1eaa7ea0bc6	128	deferred	fail	fail	0	no	precheck_only	fix(openai): omit response_format from GPT Image account tests
+e479d5d24955c1b5bd440727a2f29703ef26184f	129	deferred	pass	fail	0	no	precheck_only	fix(openai): skip responses probe when routing mode is forced
+ec5ee14ca546c71b4c8cdb191a29905c9715c25f	130	deferred	pass	fail	0	no	precheck_only	fix(openai-ws): record first token time for every passthrough turn
+a2f7c12cddb186ead273d55fbc1813825afd70c8	131	deferred	pass	fail	0	no	precheck_only	fix(openai): apply Codex fingerprint convergence in the WebSocket HTTP bridge so multi-turn requests hit the prompt cache
+c0a3ce60b6f3f816bdf0d3df28d3df1e0d3576e8	132	deferred	fail	fail	0	no	precheck_only	fix(auth): stop reporting client disconnects and malformed keys as 500
+2fcd47aa134d689ead51874745114aa9628830e4	133	deferred	pass	fail	0	no	precheck_only	fix(antigravity): Gemini 原生请求的 responseJsonSchema 改写为 responseSchema
+2c93aea9f712c7e9396060acbeb9215d2c1883b0	134	deferred	pass	fail	1	no	precheck_only	fix(anthropic): omit beta query for Cloudflare REST messages
+d22e0724d6a28435bcf21280333e89883d069a5e	135	deferred	fail	fail	2	no	precheck_only	fix(frontend): improve Codex image and live-search exports
+dab829a4e9b7d1cc307189aea8b0319eb29e29d0	136	delegated_out_of_scope	-	-	1	no	model_track	fix(openai): complete GPT-6.1 Terra Codex metadata, validation and billing
+d7c05053877cc2dff8f0cd10c6ac396ba9d28785	138	deferred	fail	fail	0	no	precheck_only	fix(gateway): auto-size request body memory budget from the memory limit
+27ef2a71376a5245fbf2bd018d9221d97327f345	140	deferred	fail	fail	0	no	precheck_only	test(openai): isolate orphan precheck allocation test
+8ca1a613e9fc58599eec7d22c6815ab4cb271787	141	deferred	fail	fail	0	no	precheck_only	feat(antigravity): 用量格子加查询按钮，强制查询跳过缓存 / Query button for antigravity usage; force skips the cache
+ee58c0013c76ccd3f36439881bc848d342ec1c9d	142	deferred	fail	fail	6	yes	reviewed_hold	fix(openai): preserve cache-write TTLs in usage and billing
+722bbf6dbe930a4dafdcabeb5fa4bcf171024250	143	delegated_out_of_scope	-	-	0	no	model_track	fix: correct Sonnet 5.5 cache read fallback pricing
+1cae79565a4b3f3a05d8ecf0afeb154dce1f287f	144	deferred	pass	fail	0	no	recommend	fix(pricing): retry sync after catalog hash mismatch
+d216e4215623ef2500a1907cf6a6e1ccf76f0457	145	delegated_out_of_scope	-	-	0	no	model_track	fix(pricing): add Claude Fable and Mythos 5.2 fallback rates
+2fd34acc1f23d89923fac038a0af276db39aaba9	146	deferred	pass	fail	2	no	precheck_only	fix(openai): stop native WS later-turn first-frame replay
+9725718e125131c016812240086b99a8c52ed639	147	deferred	pass	fail	1	no	precheck_only	fix(openai-ws): reconnect pooled OAuth sockets before search activation
+32d0576edca60dcbeb20847f2820033f728799a3	148	deferred	fail	fail	1	no	precheck_only	fix(openai-ws): follow the TTFT mode for WebSocket first token
+fc9d811385b6bc3f359e68682cb9a9d873770ea1	149	deferred	pass	fail	0	no	precheck_only	fix(openai): keep Codex metadata events retry-safe
+6e128ba405d7ca5ae388a0f40bebeb4bd9187f91	150	deferred	pass	fail	0	no	precheck_only	fix(openai): honor explicit model cooldowns for capacity errors
+aa56a4606d5cea6b65aaf6ac7b33bb7152564c25	151	deferred	pass	fail	1	no	precheck_only	fix(apicompat): preserve sealed function call metadata
+73e75a18d1c2981958aef94691768d504f5df185	152	deferred	pass	fail	1	no	precheck_only	fix(apicompat): skip foreign CC Switch reasoning envelopes
+f7ddfb82363737ad924a10880388e530ee88773c	153	deferred	pass	fail	0	no	precheck_only	fix(openai): stabilize Responses session seeds across tool loops
+9de6dd766b612fe029344600fe63a179a092b4c3	154	deferred	pass	fail	0	no	precheck_only	fix(gateway): honor account error policies in compatibility paths
+350c80044938b9211516320a75c67e5984d0aff0	155	deferred	pass	fail	0	no	precheck_only	fix(gemini): 兼容入口非流式响应不再把思考摘要混入正文
+6f6b54d3163fd9ab24c6a9ee94d326ff3789b749	156	deferred	fail	fail	0	no	precheck_only	fix(antigravity): keep parallel tool functionResponses contiguous before media
+968c1022e67c30741cec06589123461138f87289	157	deferred	pass	fail	0	no	precheck_only	fix(antigravity): isolate Pro Argon quota cooldowns
+d18e1dff606e4ef14dbb8d7c2527918db7d48c63	158	deferred	pass	fail	0	no	precheck_only	fix(payment): configure EasyPay refund success codes per instance
+5fe13c3c48e13472d1c474d1d2a4ed34c2501583	161	deferred	fail	fail	1	no	precheck_only	fix(openai): apply mappings to synthesized reasoning effort
+a870836599e53bc6a7477fbbbbf843de15839aaa	162	deferred	fail	fail	0	yes	precheck_only	perf(keys): API 密钥列表不再等待 30 天用量统计，并为其加覆盖索引
+51a0e89b8b1ef6e9612073ae46f2e0da7a616aff	163	deferred	pass	fail	0	no	recommend	fix(accounts): retain rows and quota values while refreshing
+48b11bf74308254cfc518f74649d5522e317e34e	164	deferred	fail	fail	0	no	reviewed_hold	fix(payment): support up to 6 decimals for balance recharge multiplier
+41e4a6b108117a42529183457f44d6f2f80df4bf	165	deferred	fail	fail	0	no	precheck_only	feat(settings): 系统设置保存按钮改为底部吸附浮标
+b045db4a40a65f4ec8456f36b9daeaa0509746ee	166	deferred	pass	fail	1	no	precheck_only	fix(openai): normalize Codex Desktop page context before tool validation
+e6981f0ffde456795e069b295c24673aedd3a2b3	167	deferred	pass	fail	0	no	precheck_only	fix(openai): preserve native Codex image error statuses
+2cc43fdeffa18abad1ba18273274d6f0a4c4fdc3	168	deferred	pass	fail	1	no	precheck_only	fix(openai): reject invalid UTF-8 Responses bodies
+e2c9812190dd71bb309c8ad020a1211da1e0d3b4	169	deferred	pass	fail	0	no	precheck_only	fix(securityaudit): 审计任务入队后立即唤醒本进程 worker
+10ba8f9b4dc2e6023d4a9879ab77b21841babd10	170	delegated_out_of_scope	-	-	0	no	model_track	feat: add Claude Fable 5.2 and Mythos 5.2 support
+a81a345a17575cddc08af9efafcd92bb9fa16fa1	174	deferred	pass	fail	0	no	precheck_only	fix(usage): read Fable weekly quotas from scoped limits
+83a1f5dbe82edf8b440d564811875c7460117837	177	deferred	pass	fail	3	no	precheck_only	perf(gateway): skip JSON decode for forwarded Anthropic stream events
+980ddd942511262f49f10a51d304c1fa074d7cf7	179	deferred	pass	fail	0	no	precheck_only	fix(gemini): 兼容入口 chat 请求转发 response_format 结构化输出
+a6e02a37aafa07a2d149aa563120890a41ce255a	180	deferred	pass	fail	2	no	precheck_only	fix(openai): keep Codex forks on their parent's prompt cache key
+41c567b38fb0a709f540f4c47477910522364eee	181	deferred	pass	fail	1	no	precheck_only	perf(gateway): trim per-request JSON work on the Anthropic request path
+8da0388542f01bc5bf7317730d94fe3ce2c0aedf	182	deferred	fail	fail	0	no	precheck_only	fix(antigravity): stream Gemini compat thoughts and anchor pre-content timeout after headers
+0ebc8b2fd698739554271956df63119dfd79310f	183	deferred	pass	fail	1	no	precheck_only	fix(bedrock): 按错误语义区分封号、用例缺失、限流与内容过滤，流中断保留 usage
+bd3a878ef49baa32f741041755e7b9b6041ddc1e	184	deferred	pass	fail	1	no	precheck_only	fix: allow disabling concurrency wait pings
+89fce5446d0a449c8d0ca1dd650245747bf3cee5	185	deferred	fail	fail	0	no	precheck_only	fix(apicompat): retain encrypted function call content
+fde504e343b2897c738c1fea7014cac7fc731371	187	deferred	fail	fail	0	yes	precheck_only	fix(usage): 分组日汇总重建与保留期清理不阻塞 usage_logs 写入
+2df3dbcfbb2973927dfe585bdaaa092e09fee7f7	188	deferred	pass	fail	2	no	precheck_only	fix(usage): advance five-hour window start on active quota sync
+0b473ad60b442828dfbecde8a9653789b862b492	189	deferred	pass	fail	1	no	reviewed_hold	fix(apicompat): send mid-conversation system messages to Responses as developer
+90eb1744d42adeb7c78896ab094627dcd676f7c3	190	deferred	pass	fail	0	no	precheck_only	fix(anthropic): keep weekly usage readings across 5h rollovers
+51e76a46c181ae93697f3a06702bc74ab4a45931	191	deferred	pass	fail	0	no	recommend	fix(gateway): retain sticky writes after client disconnects
+32e4283894b45e2a7256acb374d0e4896bc6bd72	192	deferred	pass	fail	0	no	precheck_only	fix(usage): retain native Anthropic response observations
+a38ffc30506cdb48a1228082d2e2c86e199f5ddb	193	deferred	pass	fail	0	no	precheck_only	fix(usage): retain response models through Chat fallbacks
+eb25511c7166b3e85e911ebb969bb1c9fffba215	195	deferred	pass	fail	0	no	precheck_only	perf(openai): avoid repeated full-body copies during OAuth metadata cleanup
+472ea5752598d7e4581ba195aaa72989c165640b	196	deferred	pass	fail	0	no	precheck_only	fix(accounts): reject wildcard model whitelist entries
+5146728d2f98b73330f5c316807e495f44182a7c	197	deferred	pass	fail	0	no	recommend	fix(claude): recover requests after concurrent token rotation
+d7ae0544e8f243b2956fbee6eaad823fbd35d03a	198	deferred	pass	fail	0	no	precheck_only	fix(cn-quota): refresh usage cells with account snapshots
+c782537eef5cee6d72614d963a815b4704039662	199	deferred	pass	fail	0	no	precheck_only	fix(gateway): enforce effort policies on Anthropic compatibility routes
+0563176a5d72c51a96a525322bd13b55faf6c6df	200	deferred	fail	fail	0	no	reviewed_hold	fix(accounts): keep Gemini usage bars visible during refetch
+e54a186548a0ca1aac6211a7d8c0ed6f8b939d8f	201	deferred	pass	fail	0	no	precheck_only	fix(gateway): record native Anthropic endpoints on error paths
+6fd905f30d890c18152c17050cba4232658a6c22	202	deferred	pass	fail	0	no	precheck_only	fix(gateway): preserve message output config with per-turn beta
+6247d33eb6009f557df3f7e1f23f3fbc74c9396e	203	deferred	pass	fail	0	no	precheck_only	test(billing): make peak-rate usage tests independent of wall clock
+8a585c91414150bc3ce31a18809d1760422c9614	204	deferred	fail	fail	0	no	precheck_only	fix(gateway): record Anthropic response models in compatibility routes
+e16a349ebb102caef1ec3bf5804f0c7058251636	205	deferred	pass	fail	0	no	precheck_only	fix(codex): preserve and normalize additional_tools IDs
+3b5310c5d54ff9fcb047e0b0bb59b19691873b0c	206	delegated_out_of_scope	-	-	0	no	model_track	fix(claude): default account tests to claude-sonnet-4-6
+202740441d6352c2218b1c2abc8479a94539d1a3	207	deferred	fail	fail	0	no	precheck_only	fix(antigravity): match schema items to the selected type
+4763569af25273c38476dfcd9f5dbf1965428751	208	deferred	pass	fail	0	no	precheck_only	fix(apicompat): default json_schema strict=false when converting CC to Responses
+56848016c5b57573e92cf3d5a0f9dcc2caad663e	209	deferred	pass	fail	0	no	precheck_only	fix(kimi): 解析新套餐月度额度并清理缺席窗口快照
+d31a87a4e2024de151ac517ef7eeb16cb30085c0	210	deferred	fail	fail	1	no	precheck_only	fix(openai): normalize additional Codex context on HTTP Responses
+4cebc098c32940939dc1e850f23d757cfc742d24	212	deferred	pass	fail	3	no	precheck_only	fix(ratelimit): lift Anthropic Fable model limit when the 7d_oi window recovers
+1d585c94fd793e98d8e531b5eb1634405e323fec	213	deferred	pass	fail	0	no	precheck_only	fix(gateway): keep client metadata.user_id in Chat Completions to Anthropic
+63751ea4de56e5204f2619d66e202efe441b7269	214	deferred	pass	fail	0	no	recommend	fix(gateway): stop duplicating headers on count_tokens passthrough
+97957edd9e8e7db1388fb36d5e8d1143a59fa999	215	deferred	pass	fail	0	no	precheck_only	fix(websearch): honor account mode on every channel-toggle platform
+470c02b39944414f622615573bc00e0fe88275ca	216	deferred	fail	fail	2	no	precheck_only	fix(gateway): restore public model in composite-routed responses
+857ab95081dad5a47132c5e4219fd6148391bedb	217	deferred	pass	fail	0	no	reviewed_hold	fix(pricing): check remote hash in background at startup
+119b04f945a055607f9f078d54dc31bf3dd8f1b6	218	deferred	pass	fail	0	no	precheck_only	fix(upstream): detect dead upstream connections in about 30s
+9750f8e039a74bdb76cead0d1b23624db3f49ddb	220	deferred	pass	fail	0	no	precheck_only	fix(openai): fall back to memory when first-output spool creation fails
+1ca302abf36dd32963c9b15845be21b60720f38d	221	deferred	pass	fail	1	no	precheck_only	fix(openai): fail over Messages bridge errors before first content
+101c2462ddb748e3ceb5e5a2e999fce9cf92467c	222	deferred	pass	fail	1	no	precheck_only	fix(openai): forward upstream keepalive events before first output
+992ac633082d33e8dd0ed519014c98018ed7258e	223	deferred	pass	fail	0	no	precheck_only	fix(openai): apply account side effects to stream errors after output on compat paths
+f2eaed31c365da3b986eca4b28ed8c8ca53b530b	224	delegated_out_of_scope	-	-	0	no	model_track	fix(pricing): honor explicit DeepSeek token price overrides
+4f3f9163172b27f29988811e82cea16024d5aaeb	225	deferred	fail	fail	0	no	precheck_only	fix(antigravity): keepalive 后空流释放会话粘性账号 / Release the sticky account after a committed empty compat stream
+46b879265896850f0ee3cb4971c5bdf3dde7df2f	226	deferred	fail	fail	0	no	precheck_only	fix(gemini): separate same-name parallel tool calls in streams
+d70676756fd3a35b854d41aa46c07935bbef283f	228	deferred	pass	fail	0	no	precheck_only	fix(channels): persist Bedrock compatibility as a boolean
+1cf7eb48c46f5f1fbbe75db7fe955a4f8a699448	229	delegated_out_of_scope	-	-	0	no	model_track	feat(gemini): 补齐 Gemini 4 Hydrogen 计费
+f242a6ea2327e2c849b8765bcfd3bf9e2abc7160	230	delegated_out_of_scope	-	-	0	no	model_track	feat(gemini): Vertex 账号支持 us/eu 多区域端点，并按实际请求区域计价
+04503e001e3d5ac3c156b8293accbebc31afeb17	231	deferred	pass	fail	0	no	precheck_only	fix(gemini): 原生请求按稳定前缀生成粘性会话哈希，换号按上游实际用量计费
+b140d5db8cfbfa651a388960a24098fe99ad0a53	232	deferred	fail	fail	2	no	precheck_only	perf: 同一用户的扣费按用户通道合并结算，请求体热点路径改用零拷贝读取
+8ed701382cbc4eadecc0de0684698ad85cf7cce0	233	deferred	fail	fail	2	no	precheck_only	perf(scheduler): 调度快照加载与数据库回源按 bucket 合并，减少大分组选号的整组复制
+03c17491b3ab69ff36ae7d45e15d3d6088be0c2d	234	delegated_out_of_scope	-	-	0	no	model_track	feat(gemini): add Gemini 4 Carbon support
+4328510f285c2fbcd57fe4e57ab3a73a86e62368	235	deferred	fail	fail	1	no	precheck_only	fix(grok): keep xAI server-side search calls out of tool calls
+7a19bbef73b76e9158944d4a94c7e58bb5c78912	236	deferred	fail	fail	2	no	precheck_only	feat(openai): optionally filter passthrough accounts by model
+f8d891d6fbdfb3c378f827d897f45b80438d974f	237	deferred	pass	fail	1	no	precheck_only	fix(gateway): emit SSE errors after queue keepalives
+3e8e3254d1a5c9f4e2bf66d05ca95ba57bdf6297	238	deferred	fail	fail	1	no	precheck_only	fix(openai): drop tool schema patterns Python re rejects
+7e4c614bcfb7fc93c955f6da3227c4c0cdfab8cb	239	deferred	pass	fail	0	no	precheck_only	fix(grok): preserve upstream media error messages and codes
+ef29203002bf134560b78627e675a79547b88ab3	240	deferred	fail	fail	1	no	reviewed_hold	fix(openai): preserve quota freshness when refresh fails
+8b13851ac830885eceaf509273418dc47eb90a62	242	delegated_out_of_scope	-	-	3	yes	model_track	feat(groups): 分组支持强制 OpenAI Ultra Fast 档位
+b0fa9f3e6eeab1968a53e1289b69daa4bb40ca2b	243	delegated_out_of_scope	-	-	0	no	model_track	fix(billing): 为硅基流动 Qwen3-Embedding/Reranker 系列补兜底定价
+a4d3103cd5a075505da604a3d2d5243cbc51f4ea	245	delegated_out_of_scope	-	-	1	no	model_track	feat(openai): 接入 GPT-6.2 Sol 和 Astra
+45632495f593697393e6b52b3aabdab9eb1dd9ac	246	deferred	pass	fail	0	no	precheck_only	perf(openai): DeepSeek reasoning 占位与 Ollama Cloud reasoning 回填改为单遍改写请求体
+69d2fae91318359e4e25c0171eaf70364dad3629	247	deferred	pass	fail	0	no	precheck_only	perf(openai): 原生 Chat Completions 流式透传在等待上游前才 flush
+9e9ca6fe95d3d20ca9d099b0c681e336e8d812c4	249	delegated_out_of_scope	-	-	0	yes	model_track	fix(channels): support configurable Ultra Fast pricing
+2354c78288d05ec817b4f31a1cf5ebe231e36ba2	251	deferred	fail	fail	4	no	reviewed_hold	Preserve Anthropic cache creation TTL details
+16b53b60a8c9b83a6e4e93c8157b9b7756dc2c30	254	deferred	pass	fail	0	no	precheck_only	fix(openai): stop alpha/search tool-level 403s from benching OAuth accounts
+3027001928870a71160ac68e8a3001208a3ef790	256	deferred	pass	fail	0	no	precheck_only	feat(gateway): write Claude Code compaction requests at 5m cache TTL
+fb60f041730f64c4d50d4811f1e416faf3b3f506	257	deferred	pass	fail	0	no	precheck_only	feat(websearch): add Exa as a web search emulation provider
+d36670a04185af3b3f62c597391eda67fbd00ab3	258	deferred	pass	fail	1	no	precheck_only	feat(apicompat): return web_search sources in web_search_tool_result blocks
+135aff88e12db62446a7f454b01b864cbbfc13c6	259	deferred	fail	fail	1	no	precheck_only	fix(apicompat): map ToolSearch to native tool_search for Codex OAuth
+600e1e1888badd20e2adb4a14da15fe8605391ef	260	deferred	fail	fail	1	no	reviewed_hold	fix(openai): rebuild empty buffered output from done items
+84a293056a000715b38f66ad41b6f8b2484fc32e	261	deferred	pass	fail	1	no	precheck_only	perf(scheduler): omit expanded groups from account cache
+29d9fe2ad0e091c104a24e916ff708ec057570cf	262	deferred	fail	fail	0	no	precheck_only	fix(accounts): refresh Claude and Gemini usage snapshots
+3ad84e1333f4ae05ac1ce20221a940f2f2095e3d	263	delegated_out_of_scope	-	-	1	no	model_track	fix(composite): adapt thinking to the Claude 5.5 model a route rewrites to
+998d1c8e2ee2c59bc0e8b60b3a5dc62e4e20f148	264	deferred	fail	fail	0	no	precheck_only	perf(gateway): skip the cache_control TTL walk when no 1h breakpoint exists
+9cf9921eb4e5b61b8eeb8139f6d8099fe3325725	265	deferred	fail	fail	2	no	precheck_only	fix(grok): bill search calls from xAI usage success counts
+50c802c518de49bdd259637b9f71df3b8e2f9917	266	deferred	pass	fail	1	no	precheck_only	perf(openai): stop re-validating the same body when classifying image intent
+a437224cd291f5cfa48d95252919e650d38c7141	267	deferred	fail	fail	0	no	precheck_only	perf(gateway): parse the request body once instead of eight times
+67b2df8d91ffc93c13fa176810008d14376c7e7b	268	deferred	fail	fail	0	no	precheck_only	perf(openai): stop copying the whole input array when stripping namespaces
+356cdccbe888854cf631127c9754b6051fa17e07	269	deferred	fail	fail	0	no	precheck_only	perf(openai): stop walking every request body in the tool-schema sanitizer
+fb7d8fc7b91a101fe69800c3dca3917c83c32eaf	270	deferred	pass	fail	0	no	precheck_only	fix(openai): stop pinning large request bodies after the handler
+490af330d7a7c3e7084c9ad6f50e5ba7766527a9	271	delegated_out_of_scope	-	-	0	no	model_track	fix(anthropic): expose metadata-backed long-context models
+fe2d953f528ae05fd6fca494431a096fa6272d7e	272	deferred	fail	fail	1	no	precheck_only	fix(openai): skip foreign-vendor models on ChatGPT OAuth accounts, passthrough included
+6eb32ab4451ef51f6dea039bd840175d19d47e56	273	deferred	fail	fail	0	no	reviewed_hold	fix(accounts): preserve model filters during bulk passthrough edits
+88ff563f7365dc55ff74b087bb43fa0a9e7018f9	274	deferred	fail	fail	0	no	precheck_only	feat(accounts): estimate Claude OAuth and setup-token window costs
+2f49048cb80a8883df597bcfc4c66787d9662ed2	275	deferred	pass	fail	0	no	precheck_only	feat(frontend): warn on frequent manual token refreshes
+69237d2ebd166674739b8ee5e6a343d0f3f635b4	276	deferred	pass	fail	0	no	precheck_only	fix(accounts): omit temperature from account tests for models that reject it
+a912d13e62514cd4d6233126da0cd77bef901d2b	277	deferred	fail	fail	1	no	recommend	fix(admin): 后台创建用户初始化默认平台限额
+16b67d9afd0f268ac46ef42a0c7dca15cd36d407	278	deferred	fail	fail	0	no	precheck_only	fix(gemini): keep trailing parts out of the final tool-result turn
+a64189740286f936dccccae2184e75674d243d22	279	deferred	fail	fail	0	no	precheck_only	fix(openai): preserve VS Code IDE context in HTTP Responses
+fe1f2b6d76cc1c535ae7bcebdc0e694aac9cb742	280	deferred	fail	fail	1	no	precheck_only	fix(usage): record per-turn Responses reasoning effort
+320695ae72639efba68e25e1ff5094f7fbea46b9	281	delegated_out_of_scope	-	-	0	no	model_track	fix(codex): preserve native audio input capabilities
+1134f5dffbf96b4c9a82d81e2ec4f93c5cabbf06	282	deferred	pass	fail	0	no	recommend	fix(ops): 按累计请求耗时计算模型平均 Tokens/秒
+50dc3141e7dea62f2ed3b92998c1ac4367172f1a	283	deferred	pass	fail	0	no	precheck_only	fix(gateway): 补齐 DeepSeek Anthropic 工具续接历史缺失的 thinking 块
+55898028ad60b51b56dbd99734e2a372480ae846	284	deferred	pass	fail	0	no	precheck_only	fix(antigravity): preserve upstream Gemini SSE comment frames
+c03fc529b827c46ce6ba1ba04a84f4088d5f0f3b	285	deferred	fail	fail	0	no	precheck_only	fix(grok): accept five edit sources and preserve validation errors
+ba5ddded9c6fa251d711d9a357881fcd14951c60	286	deferred	pass	fail	2	no	precheck_only	fix(gateway): preserve stop sequences and Kimi tool definitions across protocol conversions
+58659ec579ad6a84495bf3e96d71c2f1d7dfce63	287	deferred	pass	fail	0	no	precheck_only	fix(openai): fail over upstream request timeouts
+cdf3af4b84f884d78928155d126848259c932bb4	288	deferred	pass	fail	0	no	precheck_only	fix(typesafe): apply account model mapping to System One
+242556f973a27d8bc86af769fe814a983825d55a	289	deferred	pass	fail	0	no	precheck_only	fix(antigravity): 一个请求的裸 429 最多冷却一个账号 / A bare 429 cools at most one account per request
+1eea0d750a945c7c83a44b7bb8ff6232fc03521e	290	deferred	fail	fail	2	no	precheck_only	feat(model-plaza): add copy button for model IDs
+eb9143956f1e74458c6ca56af069c3e8604c3bd0	291	deferred	fail	fail	0	no	precheck_only	fix(antigravity): query quota from the account's forward endpoint
+62cebadf54b5b208d6dd9b93f1929d25263e67e8	292	deferred	fail	fail	0	no	precheck_only	fix(openai): keep relayed image usage on a single SSE data line
+00c51f07d2d2707d73808fee78c149735478006e	296	deferred	fail	fail	0	no	precheck_only	fix(openai): preserve invalid_encrypted_content and apply error passthrough rules in passthrough mode
+348997267d756eab5729bb6b78a275a15d18796a	297	deferred	fail	fail	1	no	precheck_only	feat(accounts): 请求头覆写支持身份上报变量
+4ecec232d8bbc68489e297d32ec4f914e4328010	299	deferred	fail	fail	0	no	precheck_only	fix(accounts): refetch Gemini usage when the account's quota tier changes
+e3eb96c0b5f5805572e370d1107988efec1c924a	300	deferred	fail	fail	0	no	precheck_only	fix(openai): normalize standalone terminal context
+ddc855a51d19b1d978027cfbb4c6eece97d53023	301	deferred	fail	fail	0	no	precheck_only	fix(ops): show requester in request error details
+6f34149c15de58720157d2ad8b2228988a1bdb59	302	deferred	fail	fail	0	no	recommend	fix(gateway): do not overwrite a sticky rebind after a long forward
+d081e563f74f9e1a17954231d8f1189038b61a00	303	deferred	fail	fail	1	no	precheck_only	fix(gateway): restore tool names split across stream deltas
+a55adce0aae87c4a29d3517735ce9ce3e9dec12b	304	deferred	fail	fail	0	no	reviewed_hold	fix(openai): recover sooner after transport reachability failures
+62b3fa1aacdc4dab611c6ee2cf47ea36fa8fda28	305	deferred	fail	fail	0	no	precheck_only	fix(ratelimit): 智谱平台过载 429 改用秒级冷却
+8ace90b8d0504d41f11a6f22fa12a1e2ffc9b4f6	306	deferred	pass	fail	0	no	precheck_only	fix(gemini): preserve stream usage after empty metadata
+f3ea22ec91f29d9326ac68b5c5601fc154121a5e	307	deferred	fail	fail	4	no	precheck_only	feat(accounts): 在账号今日统计和用量趋势中展示上游错误次数
+be8dfee8b2967ff0f0049aa6a4d859c30a8a6760	308	deferred	fail	fail	0	no	precheck_only	fix(accounts): show proxy account counts in account dialogs
+2c5325ace8eb6e58d3ac808d9f62f041ab950691	309	deferred	fail	fail	0	no	precheck_only	feat(antigravity): let upstream choose Gemini stream summaries
+3dd9a2495776272fe9a935c2b52d009e6b7d2079	310	deferred	fail	fail	0	no	precheck_only	fix(antigravity): handle versionless system identity openers
+e55f9db056281676e3ad71170638561af7164a2f	311	deferred	pass	fail	0	no	precheck_only	fix(moderation): allocate async moderation queue on demand
+ab00fef989db057875d3eeef9e34de8eb9d5f44b	313	delegated_out_of_scope	-	-	0	no	model_track	fix(codex): include Command Code image capabilities in model catalogs
+821701e45bed105e8e98c26d5e3668f98ffee6cc	314	deferred	pass	fail	0	no	precheck_only	fix(opencode): 上游 User-Agent 版本更新至 1.19.6 并支持环境变量覆盖
+7b2a5f5d484e3ba054e789c1e9abe13f1170894b	315	deferred	pass	fail	0	no	precheck_only	fix(frontend): keep help tooltips aligned after scrolling
+164d7056ed95833231491820f1ab0d4f464a56bb	316	deferred	pass	fail	1	no	precheck_only	feat(proxy): 代理列表显示出口 IP 与最后检测时间
+3db5753641fb5462e27616f68e1e5e35f08377a3	317	deferred	pass	fail	0	no	precheck_only	feat(openai): let API-key accounts opt into reasoning_content on raw Chat Completions
+76d8d976d546799972b581e7b191fa5102edde7f	318	deferred	fail	fail	0	no	precheck_only	fix(openai): default DeepSeek effort to high in the Anthropic bridge
+eef63ee7cda5eef9dc0308bc9e1c1fdae61f41a3	319	deferred	fail	fail	5	no	precheck_only	feat(channel): 渠道支持向用户显示实际响应模型
+81ce8356d9a289411987bdefeddc9710340d6d52	320	delegated_out_of_scope	-	-	0	no	model_track	feat(codex): let accounts declare image-input models
+8ac5f4de71c9227751512092ad34c6a8cbd420e4	321	deferred	pass	fail	0	no	precheck_only	fix(antigravity): honor final retry reset when cooling models
+ca236afc8c226e61659bd9c7993bee338126674a	322	deferred	pass	fail	0	no	precheck_only	fix(antigravity): skip SSE comment keepalives for js-genai < 1.32 (Gemini CLI)
+07c52fe25b12c34467b9886d7cbe0f69b0820522	323	deferred	fail	fail	0	no	precheck_only	test(gateway): measure signed-history allocations in a child process
+3273ae9913551f28c3194331e19de20342ee70fb	324	deferred	fail	fail	0	no	precheck_only	fix(frontend): theme the MCP consent dropdowns with the common Select
+8feae1b49cf9f19101d82aea051007cae14b25b6	325	deferred	fail	fail	0	no	precheck_only	feat(usage): add toggleable username column to admin usage table and export
+187d8e5bbf1bcaa11340f67531901d8f9972c291	326	deferred	fail	fail	1	no	precheck_only	fix(gateway): report Anthropic thinking_tokens as reasoning_tokens
+212f5e5dcf9f32699e64199db427651eded1a8ac	327	deferred	pass	fail	0	no	precheck_only	fix(antigravity): honor group mcp_xml_inject in Claude transform options
+dedeb65c1d4147c2a827b3b93d4f0e2f4241f12d	328	delegated_out_of_scope	-	-	0	no	model_track	feat(openai): 同步 Codex v0.172.0 内置基础提示词并补齐 5.6/6.0 模板
+96148ee93ba60537db90a3363ce03b2d5e9770d7	329	deferred	pass	fail	0	no	precheck_only	fix(risk-control): 生图安全系统拒绝纳入风控中心（仅留证）
+e38f8ad784d08e5f8be9ee7bfb70274f83a4e4a5	330	deferred	fail	fail	0	no	precheck_only	fix(accounts): 代理下拉框右侧显示账号数并在打开弹窗时刷新
+eaf4521e78dc55ab6a4315e9e22361078d35892e	332	deferred	fail	fail	1	no	precheck_only	fix(responses): include model in compact failure events
+18f8813da3af7562a4e934dfbab1078a27c893d2	333	deferred	fail	fail	0	no	precheck_only	fix(accounts): show local Antigravity usage statistics
+6215b9fe5fe75725c0569dbb9fc90c181b8e9104	334	deferred	fail	fail	0	no	precheck_only	fix(antigravity): keep parallel tool results contiguous across notices
+6e537028d494503ceec9c1215fdab81df6e39d1a	335	deferred	pass	fail	0	no	precheck_only	fix(frontend): keep long quota labels clear of progress bars
+1d65de5cae99136e9cf1aa26bd4536ac65552a58	336	deferred	fail	fail	1	no	precheck_only	fix(openai): fail over Sol/Terra tool requests on Chat-only accounts
+f7e0191ac2340f8d50d36715ec935e8f7be9f457	338	delegated_out_of_scope	-	-	0	no	model_track	fix(kimi): add K3.1 Pro routing, Codex reasoning and default pricing
+7c6cbda9749e627c38e6de97fefb3ea999125b13	339	deferred	pass	fail	0	no	precheck_only	test(grok): synchronize free-quota refresh tests
+affdc20c02b979a13e8b8667b9b2f4a5745ac802	340	deferred	fail	fail	2	no	precheck_only	fix(gateway): 减少长会话请求的内存分配与持有
+d3ae7a17a6ffa8bff3c374434f47726115798b46	341	deferred	fail	fail	0	no	precheck_only	test(openai): synchronize WebSocket TTFT fixtures
+a2df5a86e9422f7cc0a7b70fdb9ea10dd9252e89	342	deferred	pass	fail	0	no	precheck_only	test(antigravity): stabilize repeated pre-content keepalives
+aaec3887d027ec78555ed64c5ae2629c46fba29a	343	deferred	pass	fail	1	no	reviewed_hold	test(oauth): make late refresh deadline deterministic
+8aa4d392885f5a02e763ad0bf12daebc85bbaedf	344	deferred	pass	fail	0	no	precheck_only	fix: sample Claude usage on chat completions
+099818d1645d1992430b3fa5a1585b28c5b4ae8f	346	deferred	fail	fail	0	no	precheck_only	fix(antigravity): preserve fractional quota utilization
+8fbc096757a0c7a81eb5717ad7d56ee4b692dc3c	347	deferred	fail	fail	0	no	precheck_only	fix(frontend): keep info tooltips inside the viewport on mobile
+a2336680151c7b82100df2f20174296f3b9f11a3	351	deferred	fail	fail	0	no	precheck_only	fix(antigravity): QUOTA_EXHAUSTED 429 立即冷却并切换账号，不再同号退避重试
+86bae77dab9f0955ddef242edc4a1a4639989edd	352	deferred	pass	fail	1	no	recommend	fix(apicompat): ResponsesInputItem.Arguments 兼容 JSON 对象格式 / Accept JSON object arguments in ResponsesInputItem
+8d5b3fda3c57e0b6d43b51aab57e5e7aa7b70fb1	353	deferred	fail	fail	1	no	reviewed_hold	fix(apicompat): 合并紧跟在 tool_call 后的 assistant 文本消息 / Merge assistant commentary after tool calls
+cd3a998434e104d250c7339536f781c662137517	355	deferred	pass	fail	0	no	precheck_only	fix(openai): 为发往 AI Studio 的历史 tool_calls 补齐 Gemini thought_signature / Add Gemini thought signatures to AI Studio tool-call history

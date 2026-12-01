@@ -1,0 +1,115 @@
+{
+  "source": "f53641e53c8da5efd959595c1eac696bdc0a3a57",
+  "custom_base": "c859fa1e3a2998c6d5db705d09c40fbe2d0aa91a",
+  "manifest_sha256": "9b9b036d0014466d440e5ac73db400df0327a422a5001815d75199e24498b581",
+  "units": [
+    "86bae77dab9f0955ddef242edc4a1a4639989edd",
+    "1134f5dffbf96b4c9a82d81e2ec4f93c5cabbf06",
+    "51a0e89b8b1ef6e9612073ae46f2e0da7a616aff"
+  ],
+  "tools": {
+    "go": "1.27.4",
+    "golangci_lint": "2.14.0",
+    "node": "24.22.1",
+    "pnpm": "9.15.9"
+  },
+  "checks": {
+    "baseline_protocol": {
+      "exit": 1,
+      "failed_tests": 3
+    },
+    "baseline_sql": {
+      "exit": 1,
+      "actual": 62.5,
+      "expected": 40
+    },
+    "baseline_ui": {
+      "exit": 1,
+      "failed_tests": 2
+    },
+    "protocol": {
+      "exit": 0,
+      "passed_including_subtests": 627
+    },
+    "postgresql": {
+      "exit": 0,
+      "test": "TestOpsRepositoryGetOpenAITokenStats_WeightsRateByDuration"
+    },
+    "ui_focused": {
+      "exit": 0,
+      "files": 2,
+      "tests": 71
+    },
+    "go_unit": {
+      "exit": 0,
+      "command": "go test -p 3 -tags=unit ./...",
+      "packages_with_tests": 58
+    },
+    "go_integration": {
+      "exit": 0,
+      "command": "CI=true go test -p 2 -tags=integration ./...",
+      "packages_with_tests": 52
+    },
+    "go_vet_and_lint": {
+      "vet_exit": 0,
+      "lint_exit": 0,
+      "issues": 0,
+      "packages": [
+        "./internal/pkg/apicompat",
+        "./internal/repository"
+      ]
+    },
+    "frontend_tests": {
+      "exit": 0,
+      "command": "pnpm test:run --maxWorkers=4 --minWorkers=1",
+      "files": 456,
+      "tests": 3616
+    },
+    "frontend_lint": {
+      "exit": 0,
+      "command": "pnpm lint:check"
+    },
+    "frontend_build": {
+      "exit": 0,
+      "command": "pnpm build",
+      "includes": [
+        "check:i18n",
+        "vue-tsc -b",
+        "vite build"
+      ]
+    },
+    "embed": {
+      "exit": 0,
+      "command": "go test -tags=embed,unit -count=1 ./internal/web"
+    },
+    "custom_focused": {
+      "exit": 0,
+      "packages": [
+        "./internal/pkg/apicompat",
+        "./internal/repository"
+      ],
+      "digest_verified_product_files": 133
+    }
+  },
+  "log_sha256": {
+    "protocol-red.log": "6c30c0a7579a7b6f115a103aacc01cf585b1d42cc52cce972cb638da762c49e8",
+    "protocol-green.log": "2386b8edd555868fa713386fc94b16161615f1e2a7490743ca83e4ccaf506409",
+    "sql-red.log": "8c277b27b071fbe40bcf69eea3650e10b8f46f464e8ac09768f7224201744582",
+    "sql-green.log": "16d875713b031eca3059ca4b2cede583602f603eacf7f1bb8855e86eb22044fc",
+    "ui-red.log": "9ba80eee5652e93e8bbd231c8c11243c49a5f171eaf9b299e8b9de74953619c0",
+    "ui-green.log": "50bd5ca6bee8b3b2b087177f4f231a889e884f7ffbb01f068894df3a6707f96f",
+    "unit.log": "27edb7e467cb0ca20d5997a1cdcae581acd4f2012ff61226a4e508db304ee09f",
+    "integration.log": "f52f6f68123c67c7779659b73f230870f7673b0eee80908efb9ef2ee6aefabab",
+    "vet.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "go-lint.log": "e92606b0bf483111dff0a120c315ea165821348f31365020e2468a0059095c47",
+    "frontend-suite.log": "cf9f679388d98566c9083751f731b5f50262236b6b49d29ce2a16fc3573d2ffd",
+    "frontend-lint.log": "4a2017e9a7405659dd8f185d4b0499bd26821dc0bdf98edbdfb4fe2fe22aafd6",
+    "frontend-build.log": "f20b6d4af4b17f0592d6e469bcee9bedda6521b975f928067bcbb4e27088a38d",
+    "embed.log": "281c87cdf380b6b5f5096619046fbb6c43071a965cc492f602c6fdea8f5e935b",
+    "custom.log": "0dcafcefb192afdac6a5f593d7aa7d17bbe3685ac17dc6a9ccf0a6c6efa800ed"
+  },
+  "browser_e2e_run": false,
+  "product_commits": [],
+  "pushed": false,
+  "deployed": false
+}

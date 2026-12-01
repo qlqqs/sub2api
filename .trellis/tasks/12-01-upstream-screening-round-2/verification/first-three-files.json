@@ -1,0 +1,20 @@
+{
+  "files": {
+    "backend/internal/service/gateway_count_tokens.go": "0e581c2d2f923ea46246c20554c3b440708c2935c11dc3b508b16a55e7d09253",
+    "backend/internal/service/gateway_count_tokens_raw_headers_test.go": "a75ee18f9c7b3756bed4aa1c3a863f4c9b65414a1a74f906f1a14ebaf0510ab6",
+    "backend/internal/service/gateway_forward.go": "66ce2578294c481fd67c823ad70f5cb9b4ad1cf5392d5dca8f124e82446893c8",
+    "backend/internal/service/gateway_forward_as_chat_completions.go": "3b32e667216ee18c53cc2a641eea2978441545a1ab9d66ce31eb18ca0cd60490",
+    "backend/internal/service/gateway_forward_as_responses.go": "4966900f0f8702b8dbf1b3320aa2619a5c8a26b005448d30c07803627027adc9",
+    "backend/internal/service/gateway_rotated_token_test.go": "ed6220b260437cb7339d3c62fd5ecc02d75d73d1effe6064b4cc6bd3b899a687",
+    "backend/internal/service/gateway_service.go": "948bd4b4015afdb13b50819ab9e7050c66cb0d4ff86ac194b083ea8024d93293",
+    "backend/internal/service/pricing_service.go": "76b36827e8c41e8e1b7605e4dc9831c55eb0228bf93c585cdcf714694807bbb5",
+    "backend/internal/service/pricing_service_hot_reload_test.go": "0699c8e7ac0bc01a0ba8564290af63f9e3435c48e84a62a1f206eeadc1975921"
+  },
+  "manifest_sha256": "1d63c75811a5d04162d3fd379168d0a4464b8201cea7bcb0cadb70fcf7646adb",
+  "base": "c859fa1e3a2998c6d5db705d09c40fbe2d0aa91a",
+  "upstream_target": "f53641e53c8da5efd959595c1eac696bdc0a3a57",
+  "first_round_manifest_sha256": "bdb70b317af0418a7f692771ef88cfe27018867051e17fbb0020a1280f96c2d5",
+  "worktree": "/home/qlqq/workspace/sub2api-upstream-round2",
+  "file_count": 9,
+  "manifest_encoding": "sha256 of compact UTF-8 JSON of files, sorted by path"
+}

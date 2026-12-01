@@ -644,3 +644,27 @@ CI四项通过，已备份部署一号机sub2api-custom，运行revision核对�
 ### Status
 
 [OK] **Completed**
+
+## Session 26: 上游维护候选验证与工作区合入
+
+2026-12-01，sub2api-custom。纯上游 main 快进到 f53641e53。从 259 项中选入 28 项，117 文件本地验证后移入当前工作区。完整镜像及浏览器验收通过，前端 audit 保留 xlsx 两项已登记高危。未提交、推送或部署。[执行报告](../../tasks/10-27-upstream-sync/verification/2026-12-01-execution.md)
+
+## Session 27: 第二轮上游维护筛选
+
+2026-12-01，sub2api-custom。上游仍在 f53641e53。对 191 项暂缓补丁逐项预检，深入核查 23 项并推荐 11 项；模型专项继续单列。本轮产物为[候选计划](../../tasks/12-01-upstream-screening-round-2/prd.md)和逐项清单。
+
+## Session 28: 第二轮前三项上游修复移入工作区
+
+2026-12-01，sub2api-custom。Claude OAuth 401 恢复、count_tokens 去重和定价哈希重试共 9 个文件已验证并同步，未提交。第一轮 117 文件保持指纹一致。已记录全量后端测试、定向 race 及 custom 复测结果。[执行记录](../../tasks/12-01-upstream-screening-round-2/implement.md)
+
+## Session 29: 第二轮协议、速率统计与账号刷新
+
+2026-12-01，sub2api-custom。第二轮第四至六项已验证并移入工作区。8 个改动文件中 1 个叠加于首轮修改；累计 133 个产品文件指纹匹配。后端全量、真实 PostgreSQL 查询、前端 3,616 项及生产构建通过。[执行记录](../../tasks/12-01-upstream-screening-round-2/implement.md)
+
+## Session 30: 第二轮最后五项与联合验收
+
+2026-12-01，sub2api-custom。粘性会话、Responses 协议和后台建用户限额共 5 项已移入工作区，第二轮完成 11/11。全量 unit、integration、lint、前端 3,616 项和生产构建通过。155 个产品文件匹配候选指纹，仍未提交、推送或部署。[验证摘要](../../tasks/12-01-upstream-screening-round-2/verification/last-five-validation.json)
+
+## Session 31: 上游维护本地提交与候选清理
+
+2026-12-01，sub2api-custom。两轮选择性合入共 39 项，产品提交 `a1c1d4d86adc1989533f4296f0bc3de85f585c12`。155 个文件匹配候选指纹，4 个候选分支及工作区已删除。[提交记录](../../tasks/12-01-upstream-screening-round-2/implement.md)

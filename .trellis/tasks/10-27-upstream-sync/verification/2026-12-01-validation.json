@@ -1,0 +1,174 @@
+{
+  "source": "f53641e53c8da5efd959595c1eac696bdc0a3a57",
+  "base": "c859fa1e3a2998c6d5db705d09c40fbe2d0aa91a",
+  "manifest_sha256": "bdb70b317af0418a7f692771ef88cfe27018867051e17fbb0020a1280f96c2d5",
+  "selected_units": [
+    "4a4a83ee5ec86b19d3a2dd9b6471de5128963bec",
+    "393167ea9a444f9f22972453686b53e993f90cd4",
+    "9432aa05fc21e3fe3bd042268d11158c7c1a2561",
+    "0eee80ba87aa4f3aff7282bf1695aa6dc0471c36",
+    "b455228b46a08e424e43ad7559c52c5bbc1a1e05",
+    "efdc399ecf040660d45086fac02cbdb24f50dda1",
+    "e3151c5201c2456a5cac09a3582de0fc1d7913a0",
+    "d7d45924e8f5dc87de2a7b885932202a6b0ea307",
+    "314de5d0c09e73970a7cb930170f68f660245677",
+    "0c641e5ed7d6894d409915f5284652aa23eb8b72",
+    "910d4d86b2c0d389f3201415123c386c98c6be2c",
+    "c6d9d48f9a3b52d1ce7b48f020d4630162f8e486",
+    "c7df3b693f075945da9ba2d3f03bb12e5a541bb3",
+    "568db32f22c1e7b315367a2f5219565e0a9b776a",
+    "6b7cbc63bed7defa0a5b83c21f5a315a1ab02beb",
+    "4e10912b4eeb2754bd078217388838f9172cce04",
+    "19d4cb222a24cecde72ba20045f7eb24cf2cf9a5",
+    "5af9afb588c4b014b3df9db7d4073af1f8ae01b6",
+    "c38a534be9a2e9600084b5f514badad828886958",
+    "5c2982a81b46e2142d0143d2f83c1ce9c4da1d24",
+    "4d4433df09d27e7122e58559f77098c8e077b312",
+    "bb7fb85cd56276a107015845fb5a95886f36d6af",
+    "25a65452f268756a81ed50f76be91b0204cdcdd5",
+    "4233cc3d8018bf2f399c4c366d94067c42eb697e",
+    "60793b1bde7cc4e9eeb6be7ade3291d1097e772c",
+    "5b2498bac9c2daf799ee1ccd61d6b68810aee185",
+    "2eaf0e645d8e8927f6678f9eb12faa61e6e454d1",
+    "122cda98960abe63f495796583abd6262d09635e"
+  ],
+  "checks": {
+    "backend_unit": {
+      "command": "go test -p 3 -tags=unit ./...",
+      "exit": 0,
+      "packages_with_tests": 58,
+      "output_sha256": "42253615b3eb98297eff1121c8c20066eb65f48b219154e1159e83b3939255ab"
+    },
+    "backend_integration": {
+      "command": "CI=true go test -p 4 -tags=integration ./...",
+      "exit": 0,
+      "packages_with_tests": 52,
+      "output_sha256": "d1cc6b5b3b1ad3afb2124e5f171c23701c815ad8f850bb331ce53ce7323588bd"
+    },
+    "backend_vet": {
+      "command": "go vet ./...",
+      "exit": 0,
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "backend_lint": {
+      "command": "golangci-lint v2.14.0 run",
+      "exit": 0,
+      "issues": 0,
+      "output_sha256": "e92606b0bf483111dff0a120c315ea165821348f31365020e2468a0059095c47"
+    },
+    "backend_embed": {
+      "command": "go test -tags=embed,unit ./internal/web",
+      "exit": 0,
+      "output_sha256": "357d858395d36396aa82f0af15d1e6f2d0531d8c7b75419c245264372ae7fb95"
+    },
+    "backend_modules": {
+      "command": "go mod verify",
+      "exit": 0
+    },
+    "backend_vuln": {
+      "command": "govulncheck ./...",
+      "exit": 0,
+      "reachable": 0,
+      "imported_package_level": 1,
+      "module_level": 7,
+      "output_sha256": "5b876d57f7e62a19ec8cfbab9ef2586d0f777df12e4ab06785ca2f6f7cc76ee2"
+    },
+    "race": {
+      "command": "go test -race -tags=unit ./internal/repository ./internal/service -run <20 targeted test names> -count=1",
+      "exit": 0,
+      "tests_including_subtests": 31,
+      "sha256": "019421d61ff62f0b0025d4c71b24855443f3bc34773524e0362c95139b99f1ac"
+    },
+    "frontend_tests": {
+      "command": "vitest run",
+      "exit": 0,
+      "test_files": 456,
+      "tests": 3611,
+      "output_sha256": "151e22adbeff78048494aa01b40bb79e8ca1c6522fe008ef727495e784e473a1"
+    },
+    "frontend_typecheck": {
+      "command": "vue-tsc --noEmit",
+      "exit": 0,
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "frontend_lint": {
+      "command": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts",
+      "exit": 0,
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "frontend_build": {
+      "command": "vite build",
+      "exit": 0,
+      "output_sha256": "463892840a2a2b03a54576e584370d09f3bce847269f41cf6f63eb85b4a63f81"
+    },
+    "frontend_audit": {
+      "command": "pnpm audit --prod --audit-level=high --json",
+      "exit": 1,
+      "vulnerabilities": {
+        "info": 0,
+        "low": 2,
+        "moderate": 12,
+        "high": 2,
+        "critical": 0
+      },
+      "high_packages": [
+        "xlsx"
+      ],
+      "policy_exit": 0,
+      "policy": "tools/check_pnpm_audit_exceptions.py",
+      "output_sha256": "1d511cc4155f0850586fb86d1d19ab2e04b33cf7a902c7379ba4f66761aafa66"
+    },
+    "docker_build": {
+      "command": "docker build --build-arg GOPROXY=https://proxy.golang.org,direct --build-arg GOSUMDB=sum.golang.org -t sub2api-local:upstream-20261201-multistage .",
+      "exit": 0,
+      "image_id": "sha256:0893c5a93eed2aae50d7f470f3e435358709de0d515501a00362b696674bd1ca",
+      "binary_sha256": "853ebf65167dcbe7fc2e2517852da178e661fde796712ed0a64d4a11fd0faa3d",
+      "health": "healthy",
+      "restarts": 0,
+      "output_sha256": "91889ddbc069519e9febc5aaa885f6006fc7506ec7d8c00e87dea00dff90bd0c"
+    },
+    "browser": {
+      "checks": [
+        "HTML 200 /",
+        "HTML Cache-Control no-store",
+        "CDN-Cache-Control no-store",
+        "settings injection has matching nonce",
+        "HTML 200 /home",
+        "HTML Cache-Control no-store",
+        "CDN-Cache-Control no-store",
+        "settings injection has matching nonce",
+        "nonce rotated on cached reload",
+        "HTML 200 /register",
+        "HTML Cache-Control no-store",
+        "CDN-Cache-Control no-store",
+        "settings injection has matching nonce",
+        "HTML 200 /register",
+        "HTML Cache-Control no-store",
+        "CDN-Cache-Control no-store",
+        "settings injection has matching nonce",
+        "nonce rotated on cached reload",
+        "invitation validated",
+        "invited registration HTTP success (code 0)",
+        "server consumed invitation code",
+        "used invitation rejected",
+        "HTML 200 /usage",
+        "HTML Cache-Control no-store",
+        "CDN-Cache-Control no-store",
+        "settings injection has matching nonce",
+        "rendered real usage from PostgreSQL",
+        "CSV honors retry interval",
+        "CSV 1001 rows after retry",
+        "CSV no duplicate model rows",
+        "no page errors",
+        "no CSP violations in normal cache"
+      ],
+      "pageErrors": [],
+      "csp": []
+    }
+  },
+  "limitations": [
+    "External historical sub2api-local E2E harness absent",
+    "Docker binary reports commit=docker; identify the candidate by the manifest and local image ID",
+    "Frontend raw audit retains two xlsx high findings under the existing policy"
+  ]
+}

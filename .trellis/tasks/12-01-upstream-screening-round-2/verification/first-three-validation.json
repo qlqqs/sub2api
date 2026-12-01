@@ -1,0 +1,76 @@
+{
+  "base": "c859fa1e3a2998c6d5db705d09c40fbe2d0aa91a",
+  "upstream_target": "f53641e53c8da5efd959595c1eac696bdc0a3a57",
+  "manifest_sha256": "1d63c75811a5d04162d3fd379168d0a4464b8201cea7bcb0cadb70fcf7646adb",
+  "go": "1.27.4",
+  "focused_test_regexp": "^Test(GatewayService_RotatedClaudeToken|CountTokensPassthroughSendsOneContentTypeAndVersion|BuildClaudeMimicDebugLineReadsRawCasedHeaders|PricingSyncRetriesMismatchedCatalogUntilDataCatchesUp)$",
+  "checks": {
+    "baseline": {
+      "exit": 1,
+      "expected_failures": [
+        "TestGatewayService_RotatedClaudeToken",
+        "TestCountTokensPassthroughSendsOneContentTypeAndVersion",
+        "TestPricingSyncRetriesMismatchedCatalogUntilDataCatchesUp"
+      ]
+    },
+    "cancel_before_custom_adaptation": {
+      "exit": 1,
+      "failed_leaf_cases": 4
+    },
+    "focused": {
+      "command": "go test -tags=unit -count=1 -json -run <focused_test_regexp> ./internal/service",
+      "exit": 0,
+      "passed_including_subtests": 79
+    },
+    "unit": {
+      "command": "go test -tags=unit -p 3 ./...",
+      "exit": 0,
+      "packages_with_tests": 58
+    },
+    "integration": {
+      "command": "CI=true go test -p 3 -tags=integration ./...",
+      "exit": 0,
+      "packages_with_tests": 52,
+      "cached_packages_final_pass": 45,
+      "previous_run_all_52_uncached": true
+    },
+    "race": {
+      "command": "go test -p 3 -race -tags=unit -count=1 -json -run <focused_test_regexp> ./internal/service",
+      "environment": "isolated Go 1.27.4 Alpine container with build-base",
+      "exit": 0,
+      "passed_including_subtests": 79
+    },
+    "vet": {
+      "command": "go vet -p 2 ./...",
+      "exit": 0
+    },
+    "lint": {
+      "command": "golangci-lint v2.14.0 run --timeout=8m ./internal/service",
+      "exit": 0,
+      "issues": 0
+    },
+    "custom_focused": {
+      "exit": 0,
+      "passed_including_subtests": 79
+    },
+    "gofmt_and_diff_check": {
+      "exit": 0
+    }
+  },
+  "log_sha256": {
+    "unit.log": "9cbc5253d089dfb2e83c56263b5a2644c383a598db766e24c622909ad821f1ee",
+    "integration.log": "6670a9430ec54ea0bcfc9a45d01f8a28585dc3384e3eafa27d428d56d1903b97",
+    "integration-final.log": "2528d4d1fc1383005dac55709eef9388944376f522a02d34dbc46c2375c46c32",
+    "focused.jsonl": "de65435e396648e1b6d7043edc9d4d6107cf604509bb258c363fb11bda446286",
+    "custom-focused.jsonl": "c582b0d537568838b6978f1463624d00a9256ded6af762ed346bd9c271325889",
+    "race.jsonl": "a009d3362919dfb008a098bbae45276aa8064dc191020f1b42920e9c5a570462",
+    "lint.log": "e92606b0bf483111dff0a120c315ea165821348f31365020e2468a0059095c47",
+    "vet.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "baseline-results.jsonl": "6eeacb4998e7acca8390d4c27aab6ac112b748e9ac472ba35d40d70b41e2eeaa",
+    "cancel-before.jsonl": "268b93151f3dc88ec7a6a82162d6f78c0535226cc149e6f63c6972df7096a64a"
+  },
+  "frontend_tested": false,
+  "image_built": false,
+  "pushed": false,
+  "deployed": false
+}

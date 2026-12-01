@@ -1,0 +1,119 @@
+{
+  "source": "f53641e53c8da5efd959595c1eac696bdc0a3a57",
+  "custom_base": "c859fa1e3a2998c6d5db705d09c40fbe2d0aa91a",
+  "manifest_sha256": "ddf7c0050c35073233119ccba1b6e08fbcdda6e88acbeaba6b6aa1a5fd816e95",
+  "units": [
+    "51e76a46c181ae93697f3a06702bc74ab4a45931",
+    "6f34149c15de58720157d2ad8b2228988a1bdb59",
+    "2ee66a660f2e5ff2a3762677ab070744d53adb22",
+    "b6283399860c0d854f34c58717597f45a3d1afcc",
+    "a912d13e62514cd4d6233126da0cd77bef901d2b"
+  ],
+  "tools": {
+    "go": "1.27.4",
+    "golangci_lint": "2.14.0",
+    "node": "24.22.1",
+    "pnpm": "9.15.9"
+  },
+  "checks": {
+    "sticky": {
+      "baseline_failed_cases": 12,
+      "real_redis_image": "redis:8.4-alpine",
+      "handler_cases": 32,
+      "repository_cases": 5,
+      "exit": 0
+    },
+    "protocol": {
+      "baseline_failed_cases": 11,
+      "apicompat_tests_including_subtests": 642,
+      "buffered_gateway_endpoints": 2,
+      "exit": 0
+    },
+    "quotas": {
+      "baseline_failed_tests": 2,
+      "service_tests": 26,
+      "postgres_affiliate_tests": 3,
+      "locale_tests": 8,
+      "wire_regenerated": true,
+      "exit": 0
+    },
+    "unit": {
+      "command": "go test -p 3 -tags=unit ./...",
+      "packages_with_tests": 58,
+      "exit": 0
+    },
+    "integration": {
+      "command": "CI=true go test -p 2 -tags=integration ./...",
+      "packages_with_tests": 52,
+      "exit": 0
+    },
+    "vet": {
+      "command": "go vet -p 2 ./...",
+      "exit": 0
+    },
+    "lint": {
+      "command": "golangci-lint run --timeout=10m ./...",
+      "issues": 0,
+      "exit": 0
+    },
+    "frontend": {
+      "test_files": 456,
+      "tests": 3616,
+      "test_exit": 0,
+      "lint_exit": 0,
+      "production_build_exit": 0,
+      "includes": [
+        "i18n",
+        "vue-tsc",
+        "vite"
+      ]
+    },
+    "embed": {
+      "command": "go test -tags=embed,unit -count=1 ./internal/web",
+      "exit": 0
+    },
+    "custom": {
+      "digest_verified_product_files": 155,
+      "unit_packages": [
+        "handler",
+        "repository",
+        "service",
+        "pkg/apicompat"
+      ],
+      "unit_exit": 0,
+      "integration": "TestGatewayCacheSuite and TestAffiliateSignupBonus.* using testcontainers",
+      "integration_exit": 0
+    }
+  },
+  "log_sha256": {
+    "unit.log": "e0a48bc69dcb41800785e8e867b8cdad4f0e72c254236abbd1d91976a2a5d8d7",
+    "unit-final.log": "f56f54a83a823cc53f6c8828f42c7c0514d13b7394b70175b89d21993b093176",
+    "integration.log": "824d4795de1144f4b1b101b40faaef8023ae72a47ee9f8432d3fd0f0e4fccab1",
+    "integration-final.log": "6997d2eea2b6b1e7c2b8ef678a6974b949c951e8d5d6907f2617abbdfd1d93a6",
+    "vet.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lint-final.log": "e92606b0bf483111dff0a120c315ea165821348f31365020e2468a0059095c47",
+    "frontend-unit.log": "eb16d0c9cf357efa1dcf0b29dde31ddbee145823477ee66fbc387ad624982fdd",
+    "frontend-lint.log": "fb58aea06783f0612c32d7a2b25de5a91ede2399258537f1792b65e09809c122",
+    "frontend-build.log": "539c404b66511688d40b553b0559c21b92de59526d424ab49f8018f4bcc81482",
+    "embed.log": "544260d86092047b3b0f9b910fba3a82f8fa6d2c9bfaa7505d73bf3bed72be9d",
+    "custom-unit.log": "3a0d217526f2bc6a175316ed79824b5c206fd3715a3b6474b63ab0ea14024db3",
+    "custom-integration.log": "ad9d72f91f60d9aecc2b06dddc4185250faf270dabfac719a8802d37c24a794b",
+    "handler-final.log": "674794bd73d8da134fe11b2f722265f8f7cb46369a1ffb3fe5e1370ad73e529e",
+    "quota-red.log": "b78b0011be61b6c6d183bdbeb8f18a7c07cb4479ce9a1e2b1ee4a5933706c5ca",
+    "quota-green.log": "de4799fc89ea663e1f45e513f2615fb15f7f09944055ac5f1e2e6053f7e4e625",
+    "quota-wire.log": "0e113b0c538e9a0ecc64004648810d5785430a2356e3f8ecba111252f4b656c1",
+    "quota-affiliate.log": "44be8a2825f84257eed8baa8bb630433bec6cb8e4d442a2c4d78db5430834506",
+    "quota-i18n.log": "3b5e2ceeed35e0f205cba7b830b0a4c67b569b5692809fe79d8d9abb7da9fe1c",
+    "sub2api-r2c-sticky-red.log": "010d5cc605b2ece73706a3f537779df23915025b55c0be6344129bafd2d2baf9",
+    "sub2api-r2c-sticky-green.log": "5d67a389944f6a4e0a6c1af35664e5ee35c1863af4327570153d86a77b811c85",
+    "sub2api-r2c-sticky-real.log": "e4f422b12920be5abe35d3df63b301ea47e272cf922a50058de18cfc4b04c09d",
+    "sub2api-r2c-sticky-repo-real.log": "d1e5a65fb586b27c63ab6ad9d9bbbcb2746e44b4d1c983b70cb7a0e996d0917a",
+    "red.jsonl": "7afd589005372d22c7328664a6f28b0de92e590a5a4889f9cb8e858b08d86b92",
+    "final-protocol.jsonl": "c13d1265c71b5b5c0b69cbde6d7620bc4e123aa03306df3ceaea2f0fbd4b157d",
+    "gateway.jsonl": "b7d7c4273ad36757dd0475e889faf342c38f58b19f9d5908d6589a6c1b512d86"
+  },
+  "browser_e2e_run": false,
+  "product_commits": [],
+  "pushed": false,
+  "deployed": false
+}

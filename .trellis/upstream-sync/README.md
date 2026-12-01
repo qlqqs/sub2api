@@ -31,3 +31,15 @@
 - 六项集成为5957c6000并推送custom；CI 41182664896全通过，七号机已部署同一revision，健康及限定只读验收通过。
 - 本机e2e442/442；原始/策略audit及正常缓存CSP失败仍开放，不冒充全绿。
 - 发布证据：`../tasks/10-31-upstream-maintenance-six/verification/release-report.md`。旧批次历史保留。
+
+## 2026-12-01
+
+本地 main 和范围审查游标已到 f53641e53。选入的 28 项已在 custom 工作区验证，等待提交；191 项暂缓，23 项移交模型专项，17 项跳过。[执行记录](../tasks/10-27-upstream-sync/verification/2026-12-01-execution.md)
+
+第二轮从 191 项暂缓中重开 3 项，已验证并同步到 custom 工作区。该范围累计 31 项完整或部分选入、188 项暂缓；其中第二轮另有 8 项推荐待实施。两个批次均等待提交。[第二轮执行记录](../tasks/12-01-upstream-screening-round-2/implement.md)
+
+第二轮第四至六项已移入 custom。当前 259 项范围内完整选入 26 项、部分选入 8 项、暂缓 185 项、模型专项 23 项、跳过 17 项。第二轮剩余 5 项推荐。[本批验证摘要](../tasks/12-01-upstream-screening-round-2/verification/next-three-validation.json)
+
+第二轮最后 5 项已移入 custom，11 项推荐全部完成。259 项中完整选入 31 项、部分选入 8 项、暂缓 180 项、模型专项 23 项、跳过 17 项。两轮累计 155 个产品文件已核对，尚未提交、推送或部署。[最后五项验证摘要](../tasks/12-01-upstream-screening-round-2/verification/last-five-validation.json)
+
+两轮已本地提交到 `sub2api-custom`，产品提交 `a1c1d4d86adc1989533f4296f0bc3de85f585c12` 包含经指纹复核的 155 个文件。39 项已映射到真实目标提交；4 个候选分支及其工作区已清理。未推送、未部署。[提交记录](../tasks/12-01-upstream-screening-round-2/implement.md)

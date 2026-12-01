@@ -1,0 +1,31 @@
+{
+  "base": "c859fa1e3a2998c6d5db705d09c40fbe2d0aa91a",
+  "worktree": "/home/qlqq/workspace/sub2api-upstream-round2b",
+  "file_count": 8,
+  "before": {
+    "backend/internal/pkg/apicompat/responses_input_arguments_test.go": null,
+    "backend/internal/pkg/apicompat/types.go": "40537e434a9c5297b6412fcfe9a80faec1decc97a0b5434d0a38ebc7767689ba",
+    "backend/internal/repository/ops_repo_openai_token_stats.go": "16195ab4e5fdd784f33c2734a60bc10fd09d6028b18459fb95d42d1cff5eebf1",
+    "backend/internal/repository/ops_repo_openai_token_stats_integration_test.go": null,
+    "frontend/src/components/account/AccountUsageCell.vue": "77b97a607a1347ec94ee6bd4eef8edb7ca05feae8f8696a4e70db1320477ed3e",
+    "frontend/src/components/account/__tests__/AccountUsageCell.spec.ts": "9125aab0e3bb9b0e41c1770ddea4237e8bf63a889b50d40e63dc3922c4055733",
+    "frontend/src/views/admin/AccountsView.vue": "1aec7553f515ce687548f8f96f81a913c44f509e2bb49bc4a94be6832f632871",
+    "frontend/src/views/admin/__tests__/AccountsView.lite.spec.ts": "2139595d9553f2d144e8b4d2d85e45f3be59d8822fd9dda1864f37e475347a5f"
+  },
+  "files": {
+    "backend/internal/pkg/apicompat/responses_input_arguments_test.go": "794fa3fd831709d330cf900aa46be886a113776fcfe3be3cd8792c86888290e6",
+    "backend/internal/pkg/apicompat/types.go": "e2111346b1c474d4b644e0ff16385f5559cbc5b8c18cb1337626915dd8201c7c",
+    "backend/internal/repository/ops_repo_openai_token_stats.go": "490457382b3734a187f0ba47c7f210b438b30f80b75ae1d42d6a56db7b93f9c0",
+    "backend/internal/repository/ops_repo_openai_token_stats_integration_test.go": "172f8a302fbd49a69f86eb5a66db96c6039144592226e4ee67f02e4729cb2073",
+    "frontend/src/components/account/AccountUsageCell.vue": "c267a22996bd7dc926cf479cb7b175328d7634c6479e6c6b268b3ac95470cac0",
+    "frontend/src/components/account/__tests__/AccountUsageCell.spec.ts": "f277615cb3a5d55fb30e500a2617c19b86ca1baf6bcb14659de18c4444f18748",
+    "frontend/src/views/admin/AccountsView.vue": "bed9e63cbe750ee5bbc921fafd72f7094af9b88746e989a2e8eab94c65f4e830",
+    "frontend/src/views/admin/__tests__/AccountsView.lite.spec.ts": "6ee6ff8b3a611975467ca560c5cd9208561b3658484052af486a5f800e7b6350"
+  },
+  "manifest_sha256": "9b9b036d0014466d440e5ac73db400df0327a422a5001815d75199e24498b581",
+  "baseline_manifests": [
+    ".trellis/tasks/10-27-upstream-sync/verification/2026-12-01-candidate-files.json",
+    ".trellis/tasks/12-01-upstream-screening-round-2/verification/first-three-files.json"
+  ],
+  "manifest_encoding": "sha256 of compact UTF-8 JSON of files, sorted by path"
+}
