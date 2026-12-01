@@ -55,7 +55,7 @@ func TestAffiliateSignupBonusMigrationAndIndependentRewards(t *testing.T) {
 	require.Equal(t, 8.0, gifted.TotalGifted)
 	require.Zero(t, gifted.TotalRecharged)
 	// 管理端余额历史走同一事务客户端，覆盖全部/独立筛选及实收赠送拆分。
-	admin := service.NewAdminService(nil, nil, nil, nil, nil, nil, NewRedeemCodeRepository(client), nil, nil, nil, nil, nil, nil, client, nil, nil, nil, nil, nil, nil, nil, nil)
+	admin := service.NewAdminService(nil, nil, nil, nil, nil, nil, NewRedeemCodeRepository(client), nil, nil, nil, nil, nil, nil, client, nil, nil, nil, nil, nil, nil, nil, nil, nil)
 	for _, filter := range []string{"", service.AffiliateRewardInviteeSignupBonus} {
 		codes, count, historyTotals, err := admin.GetUserBalanceHistory(txCtx, u.ID, 1, 20, filter)
 		require.NoError(t, err)

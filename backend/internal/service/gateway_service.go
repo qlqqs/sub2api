@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -350,7 +351,7 @@ func buildClaudeMimicDebugLine(req *http.Request, body []byte, account *Account,
 
 	h := make([]string, 0, len(interesting))
 	for _, k := range interesting {
-		if v := req.Header.Get(k); v != "" {
+		if v := getHeaderRaw(req.Header, k); v != "" {
 			h = append(h, fmt.Sprintf("%s=%q", k, safeHeaderValueForLog(k, v)))
 		}
 	}
@@ -503,6 +504,12 @@ type GatewayCache interface {
 	// ErrReasoningContentNotFound，使 service 层无需依赖具体缓存实现即可
 	// 区分"未缓存"与真实读取失败。
 	GetReasoningContent(ctx context.Context, itemID string) (string, error)
+}
+
+// GatewayStickySessionCompareCache atomically binds an absent key, refreshes
+// the serving account, or replaces a failed account written by this request.
+type GatewayStickySessionCompareCache interface {
+	CompareAndBindSessionAccountID(ctx context.Context, groupID int64, sessionHash string, accountID int64, replaceableAccountIDs []int64, ttl time.Duration) (bool, error)
 }
 
 // derefGroupID safely dereferences *int64 to int64, returning 0 if nil
@@ -988,22 +995,33 @@ func (s *GatewayService) bindGatewayStickySessionDuringSelection(ctx context.Con
 // account remains bound and automatically becomes eligible again if its
 // account rate recovers.
 func (s *GatewayService) BindStickySessionAfterProfitAdmission(ctx context.Context, groupID *int64, sessionHash string, accountID int64) error {
-	if sessionHash == "" || accountID <= 0 || s.cache == nil {
-		return nil
-	}
 	if !gatewayProfitControlGateActive(ctx) {
 		return s.BindStickySession(ctx, groupID, sessionHash, accountID)
 	}
+	_, err := s.BindStickySessionUnlessRebound(ctx, groupID, sessionHash, accountID, nil)
+	return err
+}
+
+// BindStickySessionUnlessRebound reports whether this request wrote or refreshed
+// the binding. Production Redis compares the current value and writes in one script.
+func (s *GatewayService) BindStickySessionUnlessRebound(ctx context.Context, groupID *int64, sessionHash string, accountID int64, replaceableAccountIDs []int64) (bool, error) {
+	if sessionHash == "" || accountID <= 0 || s.cache == nil {
+		return false, nil
+	}
+	if cache, ok := s.cache.(GatewayStickySessionCompareCache); ok {
+		return cache.CompareAndBindSessionAccountID(ctx, derefGroupID(groupID), sessionHash, accountID, replaceableAccountIDs, stickySessionTTL)
+	}
+	// Keep the conservative read-before-write behavior for legacy caches.
 	existingAccountID, err := s.cache.GetSessionAccountID(ctx, derefGroupID(groupID), sessionHash)
 	if err != nil && !errors.Is(err, ErrStickySessionNotFound) {
-		// 读失败时无法判断既有绑定，保守跳过而不是冒着覆盖健康绑定的风险写入。
 		slog.Warn("profit_control_sticky_binding_read_failed", "group_id", derefGroupID(groupID), "account_id", accountID, "error", err)
-		return nil
+		return false, nil
 	}
-	if existingAccountID > 0 && existingAccountID != accountID {
-		return nil
+	if existingAccountID > 0 && existingAccountID != accountID && !slices.Contains(replaceableAccountIDs, existingAccountID) {
+		return false, nil
 	}
-	return s.BindStickySession(ctx, groupID, sessionHash, accountID)
+	err = s.BindStickySession(ctx, groupID, sessionHash, accountID)
+	return err == nil, err
 }
 
 // GetCachedSessionAccountID retrieves the account ID bound to a sticky session.

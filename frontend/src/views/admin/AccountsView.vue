@@ -191,12 +191,17 @@
           @select-all-results="handleSelectAllResults"
           @toggle-schedulable="handleBulkToggleSchedulable"
         />
-        <div ref="accountTableRef" class="flex min-h-0 flex-1 flex-col overflow-hidden">
+        <div
+          ref="accountTableRef"
+          class="flex min-h-0 flex-1 flex-col overflow-hidden"
+          :aria-busy="loading"
+          :inert="loading && accounts.length > 0 ? true : undefined"
+        >
         <DataTable
           ref="dataTableRef"
           :columns="cols"
           :data="accounts"
-          :loading="loading"
+          :loading="loading && accounts.length === 0"
           row-key="id"
           :server-side-sort="true"
           @sort="handleSort"
@@ -1492,9 +1497,12 @@ const refreshAccountsIncrementally = async () => {
 }
 
 const handleManualRefresh = async () => {
-  await Promise.all([load(), loadUpstreamBillingProbeGlobalState()])
-  // Force usage cells to refetch /usage on explicit user refresh.
-  usageManualRefreshToken.value += 1
+  try {
+    await Promise.all([load(), loadUpstreamBillingProbeGlobalState()])
+    usageManualRefreshToken.value += 1
+  } catch (error) {
+    appStore.showError(extractApiErrorMessage(error, t('admin.accounts.failedToLoad')))
+  }
 }
 
 const loadUpstreamBillingProbeGlobalState = async () => {

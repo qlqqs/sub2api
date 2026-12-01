@@ -48,7 +48,7 @@ func (e ResponsesStreamEvent) MarshalJSON() ([]byte, error) {
 		e.putItemID(m)
 		m["output_index"] = e.OutputIndex
 		m["content_index"] = e.ContentIndex
-		m["part"] = outputTextPartWire(e.Part)
+		m["part"] = messagePartWire(e.Part)
 		return json.Marshal(m)
 
 	case "response.reasoning_summary_text.delta", "response.reasoning_summary_text.done":
@@ -133,22 +133,26 @@ func (e ResponsesStreamEvent) putItemID(m map[string]any) {
 	}
 }
 
-// outputTextPartWire renders a content part for a message's output_text, always
-// carrying text/annotations/logprobs (matching cc-switch's push_text_delta).
-func outputTextPartWire(part *ResponsesContentPart) map[string]any {
-	text := ""
-	if part != nil {
-		text = part.Text
+func messagePartWire(part *ResponsesContentPart) any {
+	if part == nil {
+		part = &ResponsesContentPart{}
 	}
-	var annotations any = []any{}
-	if part != nil && len(part.Annotations) > 0 {
-		annotations = part.Annotations
-	}
-	return map[string]any{
-		"type":        "output_text",
-		"text":        text,
-		"annotations": annotations,
-		"logprobs":    []any{},
+	switch part.Type {
+	case "", "output_text":
+		annotations := part.Annotations
+		if annotations == nil {
+			annotations = []ResponsesAnnotation{}
+		}
+		return map[string]any{
+			"type":        "output_text",
+			"text":        part.Text,
+			"annotations": annotations,
+			"logprobs":    []any{},
+		}
+	case "refusal":
+		return map[string]any{"type": "refusal", "refusal": part.Refusal}
+	default:
+		return part
 	}
 }
 
@@ -219,18 +223,10 @@ func responsesItemWire(item *ResponsesOutput) map[string]any {
 
 // messageContentWire renders a message item's content array; always an array
 // (never null), with each output_text part carrying its text.
-func messageContentWire(parts []ResponsesContentPart) []map[string]any {
-	out := make([]map[string]any, 0, len(parts))
-	for _, p := range parts {
-		typ := p.Type
-		if typ == "" {
-			typ = "output_text"
-		}
-		part := map[string]any{"type": typ, "text": p.Text}
-		if len(p.Annotations) > 0 {
-			part["annotations"] = p.Annotations
-		}
-		out = append(out, part)
+func messageContentWire(parts []ResponsesContentPart) []any {
+	out := make([]any, 0, len(parts))
+	for i := range parts {
+		out = append(out, messagePartWire(&parts[i]))
 	}
 	return out
 }

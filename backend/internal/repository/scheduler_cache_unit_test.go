@@ -70,6 +70,39 @@ func TestSchedulerCacheSetAccountClearsUnencodablePayload(t *testing.T) {
 	require.Nil(t, cached)
 }
 
+func TestSchedulerCacheRefreshesSeedanceCapability(t *testing.T) {
+	ctx := context.Background()
+	cache := newSchedulerCacheUnit(t)
+	bucket := service.SchedulerBucket{GroupID: 1, Platform: service.PlatformOpenAI, Mode: service.SchedulerModeSingle}
+	account := service.Account{
+		ID:       1,
+		Platform: service.PlatformOpenAI,
+		Type:     service.AccountTypeAPIKey,
+		Credentials: map[string]any{
+			"base_url":      "https://ark.example.com",
+			"refresh_token": "excluded-from-projection",
+		},
+	}
+
+	refresh := func() *service.Account {
+		t.Helper()
+		token, err := cache.CaptureBucketWriteToken(ctx, bucket)
+		require.NoError(t, err)
+		require.NoError(t, cache.SetSnapshot(ctx, bucket, token, []service.Account{account}))
+		accounts, hit, err := cache.GetSnapshot(ctx, bucket)
+		require.NoError(t, err)
+		require.True(t, hit)
+		require.Len(t, accounts, 1)
+		return accounts[0]
+	}
+
+	require.False(t, refresh().SupportsOpenAIEndpointCapability(service.OpenAIEndpointCapabilitySeedance))
+	account.Credentials[service.OpenAIEndpointCapabilitiesCredentialKey] = []string{"seedance"}
+	projected := refresh()
+	require.True(t, projected.SupportsOpenAIEndpointCapability(service.OpenAIEndpointCapabilitySeedance))
+	require.NotContains(t, projected.Credentials, "refresh_token")
+}
+
 func TestSchedulerCacheUpdateLastUsedClearsUnencodablePayload(t *testing.T) {
 	ctx := context.Background()
 	cache := newSchedulerCacheUnit(t)
