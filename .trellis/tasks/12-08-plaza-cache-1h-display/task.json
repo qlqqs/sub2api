@@ -10,14 +10,18 @@
   "base_branch": "sub2api-custom",
   "branch": "fix/plaza-cache-1h-display",
   "relatedFiles": [
-    ".trellis/tasks/12-08-plaza-cache-1h-display/prd.md"
+    ".trellis/tasks/12-08-plaza-cache-1h-display/prd.md",
+    ".trellis/tasks/12-08-plaza-cache-1h-display/release.md"
   ],
   "meta": {
-    "stage": "merged",
+    "stage": "deployed",
     "orca_run": "run_893af25fc95f",
-    "verification": "go test -tags unit ./internal/service/ (schedule/plaza scope) pass; new assertions fail without fix"
+    "verification": "go test -tags unit ./internal/service/ (schedule/plaza scope) pass; new assertions fail without fix",
+    "deployed_revision": "970dde0c9ca7746705e1d96e70c64acf91229a19",
+    "image_digest": "sha256:8f5b06b4f261d2bc9ff3630af005586ba9f97b4b56038cff857c0f370f3b68d8",
+    "ci_custom_image": "48006286622",
+    "ci_security_scan": "48006347383 (frontend-security failed: new dompurify/vue-i18n advisories)"
   },
   "commit": "a48da91bc",
-  "completedAt": "2026-12-08",
-  "worktree_path": "/home/qlqq/orca/workspaces/sub2api/plaza-cache-1h-display"
+  "completedAt": "2026-12-08"
 }

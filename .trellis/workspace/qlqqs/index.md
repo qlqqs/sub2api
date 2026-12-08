@@ -8,8 +8,8 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 33
-- **Last Active**: 2026-12-01
+- **Total Sessions**: 34
+- **Last Active**: 2026-12-08
 <!-- @@@/auto:current-status -->
 
 ---
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~678 | Active |
+| `journal-1.md` | ~682 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 34 | 2026-12-08 | 模型广场 1h 缓存写入价修复发布 | `970dde0c9` | `sub2api-custom` |
 | 33 | 2026-12-01 | 一号机上游维护发布 | `444594aa2` | `sub2api-custom` |
 | 32 | 2026-12-01 | 上游维护更新推送 | `7f7215f7a` | `sub2api-custom` |
 | 31 | 2026-12-01 | 上游维护本地提交与候选清理 | `a1c1d4d86` | `sub2api-custom` |

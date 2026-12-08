@@ -676,3 +676,7 @@ CI四项通过，已备份部署一号机sub2api-custom，运行revision核对�
 ## Session 33: 一号机上游维护发布
 
 2026-12-01，安全扫描与镜像构建通过，`444594aa2` 已部署到一号机。主应用健康，其他 33 个容器 ID 一致。[发布及备份记录](../../tasks/12-01-upstream-screening-round-2/implement.md)
+
+## Session 34: 模型广场 1h 缓存写入价修复发布
+
+2026-12-08，修复不分 5m/1h 模型的 1h 价展示，连同合伙人付款备注必填一并推送并部署到一号机，运行 `970dde0c9`。主应用健康，其他容器 ID 一致；按用户要求删除全部备份、旧回退镜像与构建缓存。前端安全扫描因新公布的 dompurify/vue-i18n 漏洞失败，待升级依赖。[发布记录](../../tasks/12-08-plaza-cache-1h-display/release.md)
