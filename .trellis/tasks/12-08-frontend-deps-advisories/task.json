@@ -1,0 +1,28 @@
+{
+  "id": "frontend-deps-advisories",
+  "name": "frontend-deps-advisories",
+  "title": "前端依赖漏洞：升级 dompurify 与 vue-i18n",
+  "status": "completed",
+  "priority": "P2",
+  "creator": "qlqqs",
+  "assignee": "qlqqs",
+  "createdAt": "2026-12-08",
+  "base_branch": "sub2api-custom",
+  "branch": "sub2api-custom",
+  "relatedFiles": [
+    "frontend/package.json",
+    "frontend/pnpm-lock.yaml",
+    ".trellis/tasks/12-08-frontend-deps-advisories/release.md"
+  ],
+  "meta": {
+    "stage": "deployed",
+    "verification": "pnpm audit + check_pnpm_audit_exceptions pass; typecheck; vitest 456 files / 3616 tests; production build",
+    "deployed_revision": "9bd5c5952eec15e5ecd80646d35dde3e12340a1f",
+    "image_digest": "sha256:a0841db212b1abe5f578c1d0cd71a6cd5e3bc32c0fb801fa087539e0ce5db6b2",
+    "ci_custom_image": "48015187896",
+    "ci_security_scan": "48015230235",
+    "backup": "/root/sub2api-custom/backups/pre-deps-advisories-20261208T081708Z"
+  },
+  "commit": "9bd5c5952",
+  "completedAt": "2026-12-08"
+}

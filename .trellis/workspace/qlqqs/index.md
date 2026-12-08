@@ -8,7 +8,7 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 34
+- **Total Sessions**: 35
 - **Last Active**: 2026-12-08
 <!-- @@@/auto:current-status -->
 
@@ -28,6 +28,7 @@
 
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
+| 35 | 2026-12-08 | 前端依赖漏洞修复发布 | `9bd5c5952` | `sub2api-custom` |
 |---|------|-------|---------|--------|
 | 34 | 2026-12-08 | 模型广场 1h 缓存写入价修复发布 | `970dde0c9` | `sub2api-custom` |
 | 33 | 2026-12-01 | 一号机上游维护发布 | `444594aa2` | `sub2api-custom` |

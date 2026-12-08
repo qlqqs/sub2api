@@ -680,3 +680,7 @@ CI四项通过，已备份部署一号机sub2api-custom，运行revision核对�
 ## Session 34: 模型广场 1h 缓存写入价修复发布
 
 2026-12-08，修复不分 5m/1h 模型的 1h 价展示，连同合伙人付款备注必填一并推送并部署到一号机，运行 `970dde0c9`。主应用健康，其他容器 ID 一致；按用户要求删除全部备份、旧回退镜像与构建缓存。前端安全扫描因新公布的 dompurify/vue-i18n 漏洞失败，待升级依赖。[发布记录](../../tasks/12-08-plaza-cache-1h-display/release.md)
+
+## Session 35: 前端依赖漏洞修复发布
+
+2026-12-08，dompurify 升至 3.5.0、vue-i18n/@intlify 升至 11.4.23，安全扫描恢复通过。`9bd5c5952` 已部署到一号机，主应用健康，其他容器 ID 一致，部署前备份已保留。[发布记录](../../tasks/12-08-frontend-deps-advisories/release.md)
