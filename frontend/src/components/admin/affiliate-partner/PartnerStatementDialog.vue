@@ -42,14 +42,14 @@
       </PartnerStatementDetailBody>
     </FinanceLoadState>
 
-    <form v-if="paying" class="mt-4 grid gap-3 rounded-lg border border-gray-200 p-4 dark:border-dark-700 sm:grid-cols-[10rem_1fr]" data-test="partner-pay-form" @submit.prevent="pay">
+    <form v-if="paying" ref="payFormRef" class="mt-4 grid gap-3 rounded-lg border border-gray-200 p-4 dark:border-dark-700 sm:grid-cols-[10rem_1fr]" data-test="partner-pay-form" @submit.prevent="pay">
       <div>
         <label for="partner-pay-date" class="input-label">{{ t('admin.partners.statement.paidOn') }}</label>
         <input id="partner-pay-date" v-model="payForm.paid_on" type="date" class="input" data-test="partner-pay-date" />
       </div>
       <div>
-        <label for="partner-pay-note" class="input-label">{{ t('admin.partners.statement.paidNote') }}</label>
-        <input id="partner-pay-note" v-model="payForm.note" type="text" class="input" maxlength="500" data-test="partner-pay-note" />
+        <label for="partner-pay-note" class="input-label">{{ t('admin.partners.statement.paidNote') }} <span class="text-red-500">*</span></label>
+        <input id="partner-pay-note" ref="payNoteRef" v-model="payForm.note" required type="text" class="input" maxlength="500" data-test="partner-pay-note" />
       </div>
       <div class="flex justify-end gap-2 sm:col-span-2">
         <button type="button" class="btn btn-secondary" :disabled="busy" @click="paying = false">{{ t('common.cancel') }}</button>
@@ -103,7 +103,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseDialog from '@/components/common/BaseDialog.vue'
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
@@ -173,11 +173,17 @@ function confirm() {
 }
 
 const payForm = reactive({ paid_on: '', note: '' })
+const payFormRef = ref<HTMLFormElement | null>(null)
+const payNoteRef = ref<HTMLInputElement | null>(null)
 
-function openPay() {
+/** 付款表单在明细下方，明细较长时会落在可视区外：展开后滚到表单并聚焦必填的备注。 */
+async function openPay() {
   payForm.paid_on = beijingDate()
   payForm.note = ''
   paying.value = true
+  await nextTick()
+  payFormRef.value?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' })
+  payNoteRef.value?.focus({ preventScroll: true })
 }
 
 function pay() {
