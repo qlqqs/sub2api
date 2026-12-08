@@ -412,25 +412,49 @@ func TestListGroups_TokenLadderFollowsGroupToggle(t *testing.T) {
 
 func TestListGroups_GeminiCatalogLadderShownWholeRequest(t *testing.T) {
 	channels := []Channel{{
-		ID: 1, Name: "ch", Status: StatusActive, GroupIDs: []int64{10},
+		ID: 1, Name: "ch", Status: StatusActive, GroupIDs: []int64{10, 20},
 		ModelMapping: map[string]map[string]string{PlatformGemini: {"gemini-2.5-pro": "gemini-2.5-pro"}},
 	}}
-	groups := []Group{{ID: 10, Name: "g", Platform: PlatformGemini, RateMultiplier: 1, LongContextPricingEnabled: true}}
-	svc := newPlazaServiceWithBilling(channels, groups, map[int64]string{10: PlatformGemini},
+	groups := []Group{
+		{ID: 10, Name: "on", Platform: PlatformGemini, RateMultiplier: 1, LongContextPricingEnabled: true},
+		{ID: 20, Name: "off", Platform: PlatformGemini, RateMultiplier: 2},
+	}
+	svc := newPlazaServiceWithBilling(channels, groups, map[int64]string{10: PlatformGemini, 20: PlatformGemini},
 		newStubPricingServiceFromJSON(t, geminiLadderCatalogJSON))
 	out, err := svc.ListGroups(context.Background())
 	require.NoError(t, err)
-	require.Len(t, out, 1)
+	require.Len(t, out, 2)
+	require.Len(t, out[0].Models, 1)
+	require.Len(t, out[1].Models, 1)
 	m := out[0].Models[0]
 	require.Equal(t, ContextPricingBasisWholeRequest, m.LongContextBasis)
+	require.NotNil(t, m.Pricing)
 	require.Len(t, m.Pricing.Intervals, 2)
 	require.Equal(t, "≤200K", m.Pricing.Intervals[0].TierLabel)
 	require.Equal(t, ">200K", m.Pricing.Intervals[1].TierLabel)
 	require.InDelta(t, 2.5e-6, *m.Pricing.Intervals[1].InputPrice, 1e-15)
 	require.InDelta(t, 15e-6, *m.Pricing.Intervals[1].OutputPrice, 1e-15)
-	// 官方参考价与实付同源：都来自目录数据的阶梯字段
-	require.NotNil(t, m.OfficialPricing)
-	require.Len(t, m.OfficialPricing.Intervals, 2)
+	requirePrice(t, testPtrFloat64(1.25e-6), m.Pricing.CacheWritePrice, "site cache_write")
+	require.Nil(t, m.Pricing.CacheWrite1hPrice)
+	for i, interval := range m.Pricing.Intervals {
+		require.Nil(t, interval.CacheWrite1hPrice, "site interval %d", i)
+	}
+
+	flat := out[1].Models[0]
+	require.NotNil(t, flat.Pricing)
+	require.Empty(t, flat.Pricing.Intervals)
+	requirePrice(t, testPtrFloat64(1.25e-6), flat.Pricing.CacheWritePrice, "flat site cache_write")
+	require.Nil(t, flat.Pricing.CacheWrite1hPrice)
+
+	for _, model := range []PlazaModel{m, flat} {
+		require.NotNil(t, model.OfficialPricing)
+		requirePrice(t, testPtrFloat64(1.25e-6), model.OfficialPricing.CacheWritePrice, "official cache_write")
+		require.Nil(t, model.OfficialPricing.CacheWrite1hPrice)
+		require.Len(t, model.OfficialPricing.Intervals, 2)
+		for i, interval := range model.OfficialPricing.Intervals {
+			require.Nil(t, interval.CacheWrite1hPrice, "official interval %d", i)
+		}
+	}
 }
 
 func TestListGroups_GroupTokenCardOverridesChannelPricing(t *testing.T) {

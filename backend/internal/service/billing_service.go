@@ -209,6 +209,7 @@ type CostBreakdown struct {
 	ActualCost                float64 // 应用倍率后的实际费用
 	BillingMode               string  // 计费模式（"token"/"per_request"/"image"），由 CalculateCostUnified 填充
 	LongContextBillingApplied bool
+	supportsCacheBreakdown    bool // 本次 token 计费所用定价的 5m/1h 分档标志
 }
 
 func applyCostBreakdownMultiplier(cost *CostBreakdown, multiplier float64) {
@@ -1700,7 +1701,7 @@ func (s *BillingService) computeTokenBreakdown(
 		cacheCreationMultiplier = longCtxInputMultiplier
 	}
 
-	bd := &CostBreakdown{}
+	bd := &CostBreakdown{supportsCacheBreakdown: pricing.SupportsCacheBreakdown}
 	// 分离图片输入 token 与文本输入 token（多模态 embedding、图片编辑等图文不同价场景）。
 	// InputCost 仅计文本输入，图片输入费用单独记入 ImageInputCost，便于对账；总额不变。
 	// ImageInputTokens 为 0 时（绝大多数 chat/vision 流量）走原始单价路径，行为不变。

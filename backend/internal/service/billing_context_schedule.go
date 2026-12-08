@@ -294,11 +294,11 @@ func probeContextTier(seg contextSegment, resolved *ResolvedPricing, probe func(
 	if err != nil {
 		return tier, err
 	}
-	// 输出价只随上下文所在档变化：固定上下文 c，对输出 token 数做差商（固定部分相减抵消）。
 	tier.CacheWrite1h, err = probeComponentPrice(func(n int) UsageTokens { return UsageTokens{CacheCreationTokens: n, CacheCreation1hTokens: n} }, c, delta, probe)
 	if err != nil {
 		return tier, err
 	}
+	// 输出价只随上下文所在档变化：固定上下文 c，对输出 token 数做差商（固定部分相减抵消）。
 	tier.Output, err = probeComponentPrice(func(n int) UsageTokens { return UsageTokens{InputTokens: c, OutputTokens: n} }, 0, contextProbeDelta, probe)
 	if err != nil {
 		return tier, err
@@ -315,21 +315,21 @@ func probeContextTier(seg contextSegment, resolved *ResolvedPricing, probe func(
 
 // probeComponentPrice 返回 [from, from+delta] 上 ActualCost 的差商；delta 为 0（退化段）时退回平均单价。
 func probeComponentPrice(tokensAt func(int) UsageTokens, from, delta int, probe func(UsageTokens) (*CostBreakdown, error)) (*float64, error) {
-	if delta <= 0 {
-		n := from
-		if n <= 0 {
-			n = 1
-		}
-		cost, err := probe(tokensAt(n))
-		if err != nil {
-			return nil, err
-		}
-		v := roundContextPrice(cost.ActualCost / float64(n))
-		return &v, nil
+	if delta <= 0 && from <= 0 {
+		from = 1
 	}
-	lo, err := probe(tokensAt(from))
+	tokens := tokensAt(from)
+	lo, err := probe(tokens)
 	if err != nil {
 		return nil, err
+	}
+	// 不分档时计费会回退到普通写入价，该回退价不能作为独立的 1h 报价。
+	if tokens.CacheCreation1hTokens > 0 && !lo.supportsCacheBreakdown {
+		return nil, nil
+	}
+	if delta <= 0 {
+		v := roundContextPrice(lo.ActualCost / float64(from))
+		return &v, nil
 	}
 	hi, err := probe(tokensAt(from + delta))
 	if err != nil {

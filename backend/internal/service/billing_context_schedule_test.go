@@ -240,6 +240,9 @@ func scheduleScenarios() []scheduleScenario {
 				// 缓存写入按标准输入价，与 input 一同整单换档
 				requireTier(t, s.Tiers[0], 0, intPtr(200000), "≤200K", p(1.25e-6), p(10e-6), p(1.25e-6), p(0.125e-6))
 				requireTier(t, s.Tiers[1], 200000, nil, ">200K", p(2.5e-6), p(15e-6), p(2.5e-6), p(0.25e-6))
+				for i, tier := range s.Tiers {
+					require.Nil(t, tier.CacheWrite1h, "tier %d", i)
+				}
 			},
 		},
 		{
@@ -247,6 +250,8 @@ func scheduleScenarios() []scheduleScenario {
 			group: disabledGroup(PlatformGemini), catalog: mustCatalogFromJSON(geminiLadderCatalogJSON), wantBasis: ContextPricingBasisWholeRequest,
 			check: func(t *testing.T, s *ContextPricingSchedule) {
 				require.Len(t, s.Tiers, 1)
+				requirePrice(t, p(1.25e-6), s.Tiers[0].CacheWrite, "cache_write")
+				require.Nil(t, s.Tiers[0].CacheWrite1h)
 			},
 		},
 		{
@@ -274,6 +279,17 @@ func scheduleScenarios() []scheduleScenario {
 			group: nil, catalog: mustCatalogFromJSON(geminiLadderCatalogJSON), wantBasis: ContextPricingBasisWholeRequest,
 			check: func(t *testing.T, s *ContextPricingSchedule) {
 				require.Len(t, s.Tiers, 2)
+				require.Nil(t, s.Tiers[0].CacheWrite1h)
+				require.Nil(t, s.Tiers[1].CacheWrite1h)
+			},
+		},
+		{
+			name: "Claude 内置价保留 5m 和 1h 分档", model: "claude-sonnet-5-5", platform: PlatformAnthropic, groupPlatform: PlatformAnthropic,
+			group: enabledGroup(PlatformAnthropic), wantBasis: ContextPricingBasisWholeRequest,
+			check: func(t *testing.T, s *ContextPricingSchedule) {
+				require.Len(t, s.Tiers, 1)
+				requirePrice(t, p(2.5e-6), s.Tiers[0].CacheWrite, "cache_write")
+				requirePrice(t, p(4e-6), s.Tiers[0].CacheWrite1h, "cache_write_1h")
 			},
 		},
 		{
@@ -383,6 +399,44 @@ func TestResolveContextPricingSchedule_NilResolver(t *testing.T) {
 	sched, err := bs.ResolveContextPricingSchedule(context.Background(), nil, ContextPricingScheduleInput{Model: "gpt-5.4"})
 	require.Error(t, err)
 	require.Nil(t, sched)
+}
+
+func TestResolveContextPricingSchedule_ChannelCacheWrite1h(t *testing.T) {
+	p := testPtrFloat64
+	for _, tc := range []struct {
+		name      string
+		flat1h    *float64
+		intervals []PricingInterval
+		want1h    []*float64
+	}{
+		{name: "只配置普通写入价", want1h: []*float64{nil}},
+		{name: "渠道显式配置 1h 价", flat1h: p(6e-6), want1h: []*float64{p(6e-6)}},
+		{name: "渠道显式配置 1h 免费", flat1h: p(0), want1h: []*float64{p(0)}},
+		{
+			name:      "渠道区间显式配置 1h 价",
+			intervals: []PricingInterval{{MinTokens: 200000, CacheWrite1hPrice: p(6e-6)}},
+			want1h:    []*float64{p(3.2e-6), p(6e-6)},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			const model = "gemini-2.5-pro"
+			channel := []ChannelModelPricing{{
+				Platform: PlatformGemini, Models: []string{model}, BillingMode: BillingModeToken,
+				CacheWritePrice: p(3.2e-6), CacheWrite1hPrice: tc.flat1h, Intervals: tc.intervals,
+			}}
+			bs, resolver := newTokenCostTestEnv(t, PlatformGemini, channel, geminiCatalogStub())
+			sched, err := bs.ResolveContextPricingSchedule(context.Background(), resolver, ContextPricingScheduleInput{
+				Model: model, Group: enabledGroup(PlatformGemini), Platform: PlatformGemini,
+			})
+			require.NoError(t, err)
+			require.NotNil(t, sched)
+			require.Len(t, sched.Tiers, len(tc.want1h))
+			for i, tier := range sched.Tiers {
+				requirePrice(t, p(3.2e-6), tier.CacheWrite, "cache_write")
+				requirePrice(t, tc.want1h[i], tier.CacheWrite1h, "cache_write_1h")
+			}
+		})
+	}
 }
 
 func TestPlazaSchedulePreservesCacheWrite1h(t *testing.T) {
