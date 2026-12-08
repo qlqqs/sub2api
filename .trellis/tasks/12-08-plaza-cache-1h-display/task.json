@@ -1,0 +1,23 @@
+{
+  "id": "plaza-cache-1h-display",
+  "name": "plaza-cache-1h-display",
+  "title": "模型广场：不分 5m/1h 的模型不展示 1h 缓存写入价",
+  "status": "completed",
+  "priority": "P3",
+  "creator": "qlqqs",
+  "assignee": "qlqqs",
+  "createdAt": "2026-12-08",
+  "base_branch": "sub2api-custom",
+  "branch": "fix/plaza-cache-1h-display",
+  "relatedFiles": [
+    ".trellis/tasks/12-08-plaza-cache-1h-display/prd.md"
+  ],
+  "meta": {
+    "stage": "merged",
+    "orca_run": "run_893af25fc95f",
+    "verification": "go test -tags unit ./internal/service/ (schedule/plaza scope) pass; new assertions fail without fix"
+  },
+  "commit": "a48da91bc",
+  "completedAt": "2026-12-08",
+  "worktree_path": "/home/qlqq/orca/workspaces/sub2api/plaza-cache-1h-display"
+}
