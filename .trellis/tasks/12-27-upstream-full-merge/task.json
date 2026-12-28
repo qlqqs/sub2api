@@ -7,7 +7,7 @@
   "creator": "qlqqs",
   "assignee": "qlqqs",
   "createdAt": "2026-12-27",
-  "completedAt": "2026-12-27",
+  "completedAt": "2026-12-28",
   "base_branch": "sub2api-custom",
   "branch": "sub2api-custom",
   "relatedFiles": [
@@ -15,13 +15,41 @@
     ".trellis/tasks/12-27-upstream-full-merge/verification.json",
     ".trellis/tasks/12-27-upstream-full-merge/conflicts.txt",
     ".trellis/upstream-sync/state.json",
-    ".trellis/upstream-sync/decisions.jsonl"
+    ".trellis/upstream-sync/decisions.jsonl",
+    ".trellis/tasks/12-27-upstream-full-merge/release.md",
+    ".trellis/tasks/12-27-upstream-full-merge/release-verification.json"
   ],
   "meta": {
-    "stage": "integrated",
+    "stage": "deployed",
     "upstream_target": "efc24fdc0bc22376cb0c5652960c4637269155b9",
-    "pushed": false,
-    "deployed": false
+    "pushed": true,
+    "deployed": true,
+    "pushed_custom_head": "599b77c0bdb1e03dc9263601153af647e810c9db",
+    "release_head": "599b77c0bdb1e03dc9263601153af647e810c9db",
+    "ci_run_id": 52251098308,
+    "security_scan_run_id": 52251056001,
+    "deployment": {
+      "target": "一号机 sub2api-custom",
+      "directory": "/root/sub2api-custom",
+      "previous_revision": "9bd5c5952eec15e5ecd80646d35dde3e12340a1f",
+      "revision": "599b77c0bdb1e03dc9263601153af647e810c9db",
+      "image_tag": "ghcr.io/qlqqs/sub2api:custom-599b77c",
+      "image_digest": "sha256:02bd0e621601edf19593def9e8b2c8c0d405b44f3d3fce39ee690d96b8c561ca",
+      "image_id": "sha256:02bd0e621601edf19593def9e8b2c8c0d405b44f3d3fce39ee690d96b8c561ca",
+      "backup": "/root/sub2api-custom/backups/pre-full-v0.2.33-20261228T081241Z",
+      "backup_manifest_sha256": "3d39599e16a2e2dc69222ba7408c4bbbbe186b46df89d918e6954689875c4723",
+      "backups_verified": true,
+      "backup_bytes": 852347025,
+      "stopped_at": "2026-12-28T08:13:06Z",
+      "healthy_at": "2026-12-28T08:13:44Z",
+      "health": "healthy",
+      "restart_count": 0,
+      "unchanged_other_container_count": 35,
+      "config_unchanged": true,
+      "migrations_before": 317,
+      "migrations_after": 329,
+      "rollback_used": false
+    }
   },
   "commit": "cc1477f69f1982a9c590d8e6b4c76be250fa654d"
 }

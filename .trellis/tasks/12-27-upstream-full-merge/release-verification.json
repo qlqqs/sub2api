@@ -1,0 +1,266 @@
+{
+  "product_commit": "cc1477f69f1982a9c590d8e6b4c76be250fa654d",
+  "release": {
+    "target": "一号机 sub2api-custom",
+    "directory": "/root/sub2api-custom",
+    "previous_revision": "9bd5c5952eec15e5ecd80646d35dde3e12340a1f",
+    "revision": "599b77c0bdb1e03dc9263601153af647e810c9db",
+    "image_tag": "ghcr.io/qlqqs/sub2api:custom-599b77c",
+    "image_digest": "sha256:02bd0e621601edf19593def9e8b2c8c0d405b44f3d3fce39ee690d96b8c561ca",
+    "image_id": "sha256:02bd0e621601edf19593def9e8b2c8c0d405b44f3d3fce39ee690d96b8c561ca",
+    "backup": "/root/sub2api-custom/backups/pre-full-v0.2.33-20261228T081241Z",
+    "backup_manifest_sha256": "3d39599e16a2e2dc69222ba7408c4bbbbe186b46df89d918e6954689875c4723",
+    "backups_verified": true,
+    "backup_bytes": 852347025,
+    "stopped_at": "2026-12-28T08:13:06Z",
+    "healthy_at": "2026-12-28T08:13:44Z",
+    "health": "healthy",
+    "restart_count": 0,
+    "unchanged_other_container_count": 35,
+    "config_unchanged": true,
+    "migrations_before": 317,
+    "migrations_after": 329,
+    "rollback_used": false
+  },
+  "first_attempt": {
+    "backup": "/root/sub2api-custom/backups/pre-full-v0.2.33-20261228T075204Z",
+    "stopped_request": "2026-12-28T08:10:35Z",
+    "previous_healthy": "2026-12-28T08:11:18Z",
+    "reason": "sync -f returned I/O error before migration",
+    "old_version_restarted": true,
+    "subsequent_sync_and_direct_read_passed": true,
+    "root_cause": "undetermined"
+  },
+  "ci": {
+    "image": {
+      "run_id": 52251098308,
+      "jobs": {
+        "backend-lint": "success",
+        "frontend-test": "success",
+        "backend-test": "success",
+        "image": "success"
+      }
+    },
+    "security": {
+      "run_id": 52251056001,
+      "jobs": {
+        "frontend-security": "success",
+        "backend-security": "success"
+      }
+    }
+  },
+  "timing_utc": {
+    "stage-start.utc": "2026-12-28T08:12:41Z",
+    "stop.utc": "2026-12-28T08:12:54Z",
+    "stopped.utc": "2026-12-28T08:13:06Z",
+    "verified.utc": "2026-12-28T08:13:36Z",
+    "started.utc": "2026-12-28T08:13:38Z",
+    "healthy.utc": "2026-12-28T08:13:44Z"
+  },
+  "verified_at": "2026-12-28T08:14:00Z",
+  "backup_files_bytes": {
+    "postgres.dump": 20526939,
+    "redis.rdb": 326612,
+    "data.tar.zst": 764172678,
+    "old-image.tar.zst": 46264277
+  },
+  "checks": {
+    "direct_read_before_start": true,
+    "pg_restore_isolated": true,
+    "redis_check_rdb": true,
+    "sha256_before_after": true,
+    "all_migration_checksums_match": true,
+    "index_valid": true,
+    "gemini_image_generation_enabled_groups": 1,
+    "startup_errors": 0
+  },
+  "before": {
+    "assets": {
+      "/": 6,
+      "/_nova/": 11
+    },
+    "checked": 28,
+    "failed": []
+  },
+  "after": {
+    "summary": {
+      "assets": {
+        "/": 6,
+        "/_nova/": 11
+      },
+      "checked": 28,
+      "failed": []
+    },
+    "http": [
+      {
+        "path": "/health",
+        "site": "https://api.qlqqx.com",
+        "status": 200,
+        "bytes": 15
+      },
+      {
+        "path": "/health",
+        "site": "https://www.qlqqx.com",
+        "status": 200,
+        "bytes": 15
+      },
+      {
+        "path": "/",
+        "site": "loopback",
+        "status": 200,
+        "bytes": 775882
+      },
+      {
+        "path": "/_chat/",
+        "site": "loopback",
+        "status": 401,
+        "bytes": 69
+      },
+      {
+        "path": "/_chat/__sub2api/workbench",
+        "site": "loopback",
+        "status": 401,
+        "bytes": 69
+      },
+      {
+        "path": "/_nova/",
+        "site": "loopback",
+        "status": 200,
+        "bytes": 9596
+      },
+      {
+        "path": "/_nova/_next/static/chunks/410-77081d7755e11ce7.js",
+        "site": "loopback",
+        "status": 200,
+        "bytes": 4984
+      },
+      {
+        "path": "/_nova/_next/static/chunks/4bd1b696-deb4a0a1da1923b0.js",
+        "site": "loopback",
+        "status": 200,
+        "bytes": 199869
+      },
+      {
+        "path": "/_nova/_next/static/chunks/552-979cb660ee1fad8d.js",
+        "site": "loopback",
+        "status": 200,
+        "bytes": 98704
+      },
+      {
+        "path": "/_nova/_next/static/chunks/6-1355bf6874db22ca.js",
+        "site": "loopback",
+        "status": 200,
+        "bytes": 34810
+      },
+      {
+        "path": "/_nova/_next/static/chunks/794-9c5a74ea8c20e468.js",
+        "site": "loopback",
+        "status": 200,
+        "bytes": 223349
+      },
+      {
+        "path": "/_nova/_next/static/chunks/app/layout-67c507e2e9874a4c.js",
+        "site": "loopback",
+        "status": 200,
+        "bytes": 9387
+      },
+      {
+        "path": "/_nova/_next/static/chunks/app/page-db537bfb2dc2cfcb.js",
+        "site": "loopback",
+        "status": 200,
+        "bytes": 59476
+      },
+      {
+        "path": "/_nova/_next/static/chunks/main-app-b6508c5d80465c35.js",
+        "site": "loopback",
+        "status": 200,
+        "bytes": 526
+      },
+      {
+        "path": "/_nova/_next/static/chunks/polyfills-42372ed130431b0a.js",
+        "site": "loopback",
+        "status": 200,
+        "bytes": 112594
+      },
+      {
+        "path": "/_nova/_next/static/chunks/webpack-ebf81ce59aeb66d7.js",
+        "site": "loopback",
+        "status": 200,
+        "bytes": 3516
+      },
+      {
+        "path": "/_nova/_next/static/css/b724892d43a85aea.css",
+        "site": "loopback",
+        "status": 200,
+        "bytes": 139364
+      },
+      {
+        "path": "/api/v1/admin/channels",
+        "site": "loopback",
+        "status": 401,
+        "bytes": 58
+      },
+      {
+        "path": "/api/v1/admin/finance/recalculations",
+        "site": "loopback",
+        "status": 401,
+        "bytes": 58
+      },
+      {
+        "path": "/api/v1/model-plaza",
+        "site": "loopback",
+        "status": 401,
+        "bytes": 48
+      },
+      {
+        "path": "/api/v1/user/workbench/studio",
+        "site": "loopback",
+        "status": 401,
+        "bytes": 68
+      },
+      {
+        "path": "/assets/index-D9OzvQUV.js",
+        "site": "loopback",
+        "status": 200,
+        "bytes": 231599
+      },
+      {
+        "path": "/assets/index-Da-0yTVQ.css",
+        "site": "loopback",
+        "status": 200,
+        "bytes": 384638
+      },
+      {
+        "path": "/assets/vendor-i18n-DhKqEcl4.js",
+        "site": "loopback",
+        "status": 200,
+        "bytes": 61537
+      },
+      {
+        "path": "/assets/vendor-misc-BUtNtQIL.js",
+        "site": "loopback",
+        "status": 200,
+        "bytes": 295325
+      },
+      {
+        "path": "/assets/vendor-misc-DB0Q8XAf.css",
+        "site": "loopback",
+        "status": 200,
+        "bytes": 3938
+      },
+      {
+        "path": "/assets/vendor-vue-CIx6zD2f.js",
+        "site": "loopback",
+        "status": 200,
+        "bytes": 116494
+      },
+      {
+        "path": "/health",
+        "site": "loopback",
+        "status": 200,
+        "bytes": 15
+      }
+    ]
+  },
+  "real_paid_requests": false
+}

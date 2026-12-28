@@ -18,7 +18,7 @@
     "sha": "efc24fdc0bc22376cb0c5652960c4637269155b9",
     "meaning": "scope dispositions cover every first-parent unit; NOT all patches technically reviewed/tested/integrated"
   },
-  "last_event_seq": 988,
+  "last_event_seq": 989,
   "latest_screening": {
     "id": "2026-12-27-upstream-full-merge",
     "task_path": ".trellis/tasks/12-27-upstream-full-merge",
@@ -40,8 +40,8 @@
     ],
     "product_commit": "cc1477f69f1982a9c590d8e6b4c76be250fa654d",
     "tree_sha": "667775808bcbcb547d4269ffb148c70c70b7ce24",
-    "pushed": false,
-    "deployed": false,
+    "pushed": true,
+    "deployed": true,
     "evidence": ".trellis/tasks/12-27-upstream-full-merge/implement.md",
     "validation_evidence": ".trellis/tasks/12-27-upstream-full-merge/verification.json",
     "scope_decisions": {
@@ -53,6 +53,36 @@
     "quality_followups": [
       "xlsx 高危告警两条，现有例外截至 2027-01-06",
       "未运行浏览器端到端测试"
+    ],
+    "pushed_custom_head": "599b77c0bdb1e03dc9263601153af647e810c9db",
+    "release_head": "599b77c0bdb1e03dc9263601153af647e810c9db",
+    "ci_run_id": 52251098308,
+    "security_scan_run_id": 52251056001,
+    "deployment": {
+      "target": "一号机 sub2api-custom",
+      "directory": "/root/sub2api-custom",
+      "previous_revision": "9bd5c5952eec15e5ecd80646d35dde3e12340a1f",
+      "revision": "599b77c0bdb1e03dc9263601153af647e810c9db",
+      "image_tag": "ghcr.io/qlqqs/sub2api:custom-599b77c",
+      "image_digest": "sha256:02bd0e621601edf19593def9e8b2c8c0d405b44f3d3fce39ee690d96b8c561ca",
+      "image_id": "sha256:02bd0e621601edf19593def9e8b2c8c0d405b44f3d3fce39ee690d96b8c561ca",
+      "backup": "/root/sub2api-custom/backups/pre-full-v0.2.33-20261228T081241Z",
+      "backup_manifest_sha256": "3d39599e16a2e2dc69222ba7408c4bbbbe186b46df89d918e6954689875c4723",
+      "backups_verified": true,
+      "backup_bytes": 852347025,
+      "stopped_at": "2026-12-28T08:13:06Z",
+      "healthy_at": "2026-12-28T08:13:44Z",
+      "health": "healthy",
+      "restart_count": 0,
+      "unchanged_other_container_count": 35,
+      "config_unchanged": true,
+      "migrations_before": 317,
+      "migrations_after": 329,
+      "rollback_used": false
+    },
+    "release_evidence": [
+      ".trellis/tasks/12-27-upstream-full-merge/release.md",
+      ".trellis/tasks/12-27-upstream-full-merge/release-verification.json"
     ]
   },
   "integrated_custom_commits": [
@@ -61,7 +91,7 @@
     "a1c1d4d86adc1989533f4296f0bc3de85f585c12",
     "cc1477f69f1982a9c590d8e6b4c76be250fa654d"
   ],
-  "shipped": false,
+  "shipped": true,
   "previous_runs": [
     {
       "id": "2026-10-27-maintenance",
