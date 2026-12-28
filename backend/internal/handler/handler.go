@@ -60,6 +60,7 @@ type Handlers struct {
 	User             *UserHandler
 	AffiliateTeam    *AffiliateTeamHandler
 	AffiliatePartner *AffiliatePartnerHandler // CUSTOM(fork): 合伙人。
+	MCPOAuth         *MCPOAuthHandler
 	APIKey           *APIKeyHandler
 	Usage            *UsageHandler
 	Redeem           *RedeemHandler

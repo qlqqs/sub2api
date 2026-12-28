@@ -18,6 +18,19 @@ import (
 // choices[0].message.content, refusal parts into choices[0].message.refusal;
 // function_call items become tool_calls.
 func ResponsesToChatCompletions(resp *ResponsesResponse, model string) *ChatCompletionsResponse {
+	return ResponsesToChatCompletionsWithOptions(resp, model, ResponsesToChatCompletionsOptions{})
+}
+
+// ResponsesToChatCompletionsOptions carries output choices that depend on the caller.
+type ResponsesToChatCompletionsOptions struct {
+	// AnthropicReasoningDetails adds the signed Anthropic thinking blocks of the
+	// response as reasoning_details. Set it only where the request direction
+	// replays them, so other paths keep their previous output.
+	AnthropicReasoningDetails bool
+}
+
+// ResponsesToChatCompletionsWithOptions is ResponsesToChatCompletions with opts applied.
+func ResponsesToChatCompletionsWithOptions(resp *ResponsesResponse, model string, opts ResponsesToChatCompletionsOptions) *ChatCompletionsResponse {
 	id := resp.ID
 	if id == "" {
 		id = generateChatCmplID()
@@ -34,12 +47,14 @@ func ResponsesToChatCompletions(resp *ResponsesResponse, model string) *ChatComp
 	var contentText string
 	var refusalText string
 	var reasoningText string
+	var reasoningJoiner ReasoningJoiner
+	var reasoningDetails []ChatReasoningDetail
 	var toolCalls []ChatToolCall
 	var annotations []ChatAnnotation
 	searchBoundary := false
 	hasCitations := responsesHaveURLCitations(resp.Output)
 
-	for _, item := range resp.Output {
+	for index, item := range resp.Output {
 		switch item.Type {
 		case "message":
 			for _, part := range item.Content {
@@ -64,8 +79,25 @@ func ResponsesToChatCompletions(resp *ResponsesResponse, model string) *ChatComp
 					Arguments: item.Arguments,
 				},
 			})
+		case "custom_tool_call":
+			if !resp.RenderCustomToolCalls || (resp.XAIServerSideSearch && IsServerSideSearchCall(item.Type, item.CallID)) {
+				continue
+			}
+			toolCalls = append(toolCalls, ChatToolCall{
+				ID:   item.CallID,
+				Type: "function",
+				Function: ChatFunctionCall{
+					Name:      item.Name,
+					Arguments: item.Input,
+				},
+			})
 		case "reasoning":
-			reasoningText += responsesReasoningText(item)
+			reasoningText += responsesReasoningText(&reasoningJoiner, index, item)
+			if opts.AnthropicReasoningDetails {
+				if detail, ok := anthropicThinkingReasoningDetail(item.EncryptedContent, len(reasoningDetails)); ok {
+					reasoningDetails = append(reasoningDetails, detail)
+				}
+			}
 		case "web_search_call":
 			searchBoundary = true // only a paragraph boundary; never expose tool internals
 		}
@@ -82,6 +114,9 @@ func ResponsesToChatCompletions(resp *ResponsesResponse, model string) *ChatComp
 	if reasoningText != "" {
 		msg.ReasoningContent = reasoningText
 	}
+	if len(reasoningDetails) > 0 {
+		msg.ReasoningDetails, _ = json.Marshal(reasoningDetails)
+	}
 
 	finishReason := responsesStatusToChatFinishReason(resp.Status, resp.IncompleteDetails, toolCalls)
 
@@ -94,6 +129,22 @@ func ResponsesToChatCompletions(resp *ResponsesResponse, model string) *ChatComp
 	out.Usage = chatUsageFromResponsesUsage(resp.Usage)
 
 	return out
+}
+
+const anthropicReasoningDetailFormat = "anthropic-claude-v1"
+
+// anthropicThinkingReasoningDetail exposes a bridged Anthropic thinking block
+// as a reasoning_details entry. The block travels as its opaque envelope: the
+// signature covers the thinking text, and a client-visible copy of that text can
+// be rewritten on its way out, which would invalidate the signature on replay.
+func anthropicThinkingReasoningDetail(encrypted string, index int) (ChatReasoningDetail, bool) {
+	if !strings.HasPrefix(encrypted, anthropicThinkingEnvelopePrefix) {
+		return ChatReasoningDetail{}, false
+	}
+	if _, err := decodeAnthropicThinking(encrypted); err != nil {
+		return ChatReasoningDetail{}, false
+	}
+	return ChatReasoningDetail{Type: "reasoning.encrypted", Data: encrypted, Format: anthropicReasoningDetailFormat, Index: index}, true
 }
 
 func responsesStatusToChatFinishReason(status string, details *ResponsesIncompleteDetails, toolCalls []ChatToolCall) string {
@@ -138,8 +189,19 @@ type ResponsesEventToChatState struct {
 	NextToolCallIndex      int         // next sequential tool_call index to assign
 	OutputIndexToToolIndex map[int]int // Responses output_index → Chat tool_calls index
 	OutputIndexToArguments map[int]string
+	argumentBuffers        map[int]*strings.Builder
+	reasoningJoiner        ReasoningJoiner
 	IncludeUsage           bool
 	Usage                  *ChatUsage
+
+	// XAIServerSideSearch is set by callers whose upstream is xAI. A
+	// custom_tool_call that IsServerSideSearchCall then never becomes a tool
+	// call, because xAI runs it itself.
+	XAIServerSideSearch bool
+	// AnthropicReasoningDetails emits signed Anthropic thinking blocks as
+	// reasoning_details; see ResponsesToChatCompletionsOptions.
+	AnthropicReasoningDetails bool
+	NextReasoningIndex        int // next reasoning_details index to assign
 }
 
 // NewResponsesEventToChatState returns an initialised stream state.
@@ -168,7 +230,7 @@ func responsesEventToChatChunks(evt *ResponsesStreamEvent, state *ResponsesEvent
 		citationChunks = []ChatCompletionsChunk{makeChatDeltaChunk(state, ChatDelta{Annotations: annotations})}
 	}
 	switch evt.Type {
-	case "response.output_text.annotation.added", "response.output_item.done":
+	case "response.output_text.annotation.added":
 		return citationChunks
 	case "response.created":
 		return resToChatHandleCreated(evt, state)
@@ -177,7 +239,12 @@ func responsesEventToChatChunks(evt *ResponsesStreamEvent, state *ResponsesEvent
 	case "response.refusal.delta":
 		return resToChatHandleRefusalDelta(evt, state)
 	case "response.output_item.added":
+		if evt.OutputIndex == state.reasoningJoiner.item {
+			state.reasoningJoiner.item = -1 // the index now belongs to another item
+		}
 		return resToChatHandleOutputItemAdded(evt, state)
+	case "response.output_item.done":
+		return append(citationChunks, resToChatHandleOutputItemDone(evt, state)...)
 	case "response.function_call_arguments.delta",
 		// custom/freeform 工具（如新版 apply_patch）的输入增量与 function_call 参数增量同形，
 		// 均按 OutputIndex 累加到对应工具调用。
@@ -279,6 +346,27 @@ func resToChatHandleTextDelta(evt *ResponsesStreamEvent, state *ResponsesEventTo
 	return []ChatCompletionsChunk{makeChatDeltaChunk(state, ChatDelta{Content: &content})}
 }
 
+func responsesAnnotationToChat(ann ResponsesAnnotation, runeOffset int) (ChatAnnotation, bool) {
+	if ann.Type != "url_citation" || strings.TrimSpace(ann.URL) == "" {
+		return ChatAnnotation{}, false
+	}
+	startIdx := ann.StartIndex
+	endIdx := ann.EndIndex
+	if runeOffset > 0 {
+		startIdx += runeOffset
+		endIdx += runeOffset
+	}
+	return ChatAnnotation{
+		Type: "url_citation",
+		URLCitation: &ChatURLCitation{
+			URL:        ann.URL,
+			Title:      ann.Title,
+			StartIndex: startIdx,
+			EndIndex:   endIdx,
+		},
+	}, true
+}
+
 func resToChatHandleRefusalDelta(evt *ResponsesStreamEvent, state *ResponsesEventToChatState) []ChatCompletionsChunk {
 	if evt.Delta == "" {
 		return nil
@@ -291,6 +379,9 @@ func resToChatHandleOutputItemAdded(evt *ResponsesStreamEvent, state *ResponsesE
 	// function_call 与 custom_tool_call（custom/freeform 工具）均按工具调用注册，
 	// 以便后续 *_input.delta / *_arguments.delta 能映射到正确的工具索引。
 	if evt.Item == nil || (evt.Item.Type != "function_call" && evt.Item.Type != "custom_tool_call") {
+		return nil
+	}
+	if state.XAIServerSideSearch && IsServerSideSearchCall(evt.Item.Type, evt.Item.CallID) {
 		return nil
 	}
 
@@ -311,6 +402,24 @@ func resToChatHandleOutputItemAdded(evt *ResponsesStreamEvent, state *ResponsesE
 	})}
 }
 
+// resToChatHandleOutputItemDone emits a reasoning item only once it is done,
+// because the signature is complete only then.
+func resToChatHandleOutputItemDone(evt *ResponsesStreamEvent, state *ResponsesEventToChatState) []ChatCompletionsChunk {
+	if !state.AnthropicReasoningDetails || evt.Item == nil || evt.Item.Type != "reasoning" {
+		return nil
+	}
+	detail, ok := anthropicThinkingReasoningDetail(evt.Item.EncryptedContent, state.NextReasoningIndex)
+	if !ok {
+		return nil
+	}
+	state.NextReasoningIndex++
+	raw, err := json.Marshal([]ChatReasoningDetail{detail})
+	if err != nil {
+		return nil
+	}
+	return []ChatCompletionsChunk{makeChatDeltaChunk(state, ChatDelta{ReasoningDetails: raw})}
+}
+
 func resToChatHandleFuncArgsDelta(evt *ResponsesStreamEvent, state *ResponsesEventToChatState) []ChatCompletionsChunk {
 	if evt.Delta == "" {
 		return nil
@@ -320,7 +429,7 @@ func resToChatHandleFuncArgsDelta(evt *ResponsesStreamEvent, state *ResponsesEve
 	if !ok {
 		return nil
 	}
-	state.OutputIndexToArguments[evt.OutputIndex] += evt.Delta
+	state.OutputIndexToArguments[evt.OutputIndex] = appendIndexedStreamString(&state.argumentBuffers, evt.OutputIndex, state.OutputIndexToArguments[evt.OutputIndex], evt.Delta)
 
 	return []ChatCompletionsChunk{makeChatDeltaChunk(state, ChatDelta{
 		ToolCalls: []ChatToolCall{{
@@ -349,6 +458,7 @@ func resToChatHandleFuncArgsDone(evt *ResponsesStreamEvent, state *ResponsesEven
 
 	remainder := completed[len(current):]
 	state.OutputIndexToArguments[evt.OutputIndex] = completed
+	delete(state.argumentBuffers, evt.OutputIndex)
 	return []ChatCompletionsChunk{makeChatDeltaChunk(state, ChatDelta{
 		ToolCalls: []ChatToolCall{{
 			Index: &idx,
@@ -363,7 +473,7 @@ func resToChatHandleReasoningDelta(evt *ResponsesStreamEvent, state *ResponsesEv
 	if evt.Delta == "" {
 		return nil
 	}
-	reasoning := evt.Delta
+	reasoning := state.reasoningJoiner.Join(evt.OutputIndex, evt.SummaryIndex, evt.Delta)
 	return []ChatCompletionsChunk{makeChatDeltaChunk(state, ChatDelta{ReasoningContent: &reasoning})}
 }
 
@@ -524,24 +634,38 @@ func generateChatCmplID() string {
 // ---------------------------------------------------------------------------
 
 type bufferedFuncCall struct {
-	OutputIndex int
-	CallID      string
-	Name        string
-	Args        strings.Builder
+	OutputIndex           int
+	CallID                string
+	Name                  string
+	Namespace             string
+	EncryptedFunctionArgs json.RawMessage
+	EncryptedContent      string
+	Args                  strings.Builder
+	// ServerSideSearch marks a custom_tool_call the xAI server ran itself; it
+	// is rebuilt as that item, never as a client function_call.
+	ServerSideSearch bool
 }
 
 // BufferedResponseAccumulator collects content from Responses SSE delta events
 // so that non-streaming handlers can reconstruct output when the terminal event
 // (response.completed / response.done) carries an empty output array.
 type BufferedResponseAccumulator struct {
-	search               responsesChatSearchState
-	citations            responsesCitationTracker
-	annotations          []ResponsesAnnotation
+	search      responsesChatSearchState
+	citations   responsesCitationTracker
+	annotations []ResponsesAnnotation
+	// tool_search_call items arrive complete on output_item.done.
+	toolSearchCalls []ResponsesOutput
+
 	text                 strings.Builder
 	refusal              strings.Builder
 	reasoning            strings.Builder
 	funcCalls            []bufferedFuncCall
 	outputIndexToFuncIdx map[int]int
+
+	// XAIServerSideSearch is set by callers whose upstream is xAI. A
+	// custom_tool_call that IsServerSideSearchCall is then rebuilt as that item
+	// instead of as a client function_call.
+	XAIServerSideSearch bool
 }
 
 // NewBufferedResponseAccumulator returns an initialised accumulator.
@@ -578,9 +702,13 @@ func (a *BufferedResponseAccumulator) processEvent(event *ResponsesStreamEvent) 
 			idx := len(a.funcCalls)
 			a.outputIndexToFuncIdx[event.OutputIndex] = idx
 			a.funcCalls = append(a.funcCalls, bufferedFuncCall{
-				OutputIndex: event.OutputIndex,
-				CallID:      event.Item.CallID,
-				Name:        event.Item.Name,
+				OutputIndex:           event.OutputIndex,
+				CallID:                event.Item.CallID,
+				Name:                  event.Item.Name,
+				Namespace:             event.Item.Namespace,
+				EncryptedFunctionArgs: event.Item.EncryptedFunctionArgs,
+				EncryptedContent:      event.Item.EncryptedContent,
+				ServerSideSearch:      a.XAIServerSideSearch && IsServerSideSearchCall(event.Item.Type, event.Item.CallID),
 			})
 		}
 	case "response.function_call_arguments.delta", "response.custom_tool_call_input.delta":
@@ -600,6 +728,10 @@ func (a *BufferedResponseAccumulator) processEvent(event *ResponsesStreamEvent) 
 				_, _ = a.funcCalls[idx].Args.WriteString(completed)
 			}
 		}
+	case "response.output_item.done":
+		if event.Item != nil && event.Item.Type == "tool_search_call" {
+			a.toolSearchCalls = append(a.toolSearchCalls, *event.Item)
+		}
 	case "response.reasoning_summary_text.delta", "response.reasoning_text.delta":
 		if event.Delta != "" {
 			_, _ = a.reasoning.WriteString(event.Delta)
@@ -609,7 +741,7 @@ func (a *BufferedResponseAccumulator) processEvent(event *ResponsesStreamEvent) 
 
 // HasContent reports whether any content has been accumulated.
 func (a *BufferedResponseAccumulator) HasContent() bool {
-	return a.text.Len() > 0 || a.refusal.Len() > 0 || len(a.funcCalls) > 0 || a.reasoning.Len() > 0
+	return a.text.Len() > 0 || a.refusal.Len() > 0 || len(a.funcCalls) > 0 || len(a.toolSearchCalls) > 0 || a.reasoning.Len() > 0
 }
 
 // BuildOutput constructs a []ResponsesOutput from the accumulated delta
@@ -644,13 +776,26 @@ func (a *BufferedResponseAccumulator) BuildOutput() []ResponsesOutput {
 	}
 
 	for i := range a.funcCalls {
+		if a.funcCalls[i].ServerSideSearch {
+			out = append(out, ResponsesOutput{
+				Type:   "custom_tool_call",
+				CallID: a.funcCalls[i].CallID,
+				Name:   a.funcCalls[i].Name,
+				Input:  a.funcCalls[i].Args.String(),
+			})
+			continue
+		}
 		out = append(out, ResponsesOutput{
-			Type:      "function_call",
-			CallID:    a.funcCalls[i].CallID,
-			Name:      a.funcCalls[i].Name,
-			Arguments: a.funcCalls[i].Args.String(),
+			Type:                  "function_call",
+			CallID:                a.funcCalls[i].CallID,
+			Name:                  a.funcCalls[i].Name,
+			Namespace:             a.funcCalls[i].Namespace,
+			EncryptedFunctionArgs: a.funcCalls[i].EncryptedFunctionArgs,
+			EncryptedContent:      a.funcCalls[i].EncryptedContent,
+			Arguments:             a.funcCalls[i].Args.String(),
 		})
 	}
+	out = append(out, a.toolSearchCalls...)
 
 	return out
 }

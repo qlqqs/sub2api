@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/Wei-Shaw/sub2api/internal/pkg/apicompat"
 	"github.com/tidwall/gjson"
 	"github.com/tidwall/sjson"
 )
@@ -65,13 +66,8 @@ func geminiThinkingParamForModel(model string) geminiThinkingParam {
 // geminiModelNameCarriesThinkingTier 判断模型名是否以档位后缀结尾（如 -low/-high），
 // 这类名字由上游按名字选档，不再叠加思考档位参数。
 func geminiModelNameCarriesThinkingTier(model string) bool {
-	name := strings.ToLower(strings.TrimSpace(model))
-	for _, suffix := range []string{"-minimal", "-low", "-medium", "-high", "-xhigh", "-max", "-tiered"} {
-		if strings.HasSuffix(name, suffix) {
-			return true
-		}
-	}
-	return false
+	_, ok := trimGeminiThinkingTierSuffix(strings.TrimSpace(model))
+	return ok
 }
 
 // claudeThinkingIntent 是 Anthropic 请求体里与思考相关的意图。
@@ -118,8 +114,8 @@ func claudeRequestEnablesThinking(claudeBody []byte) bool {
 }
 
 // geminiThinkingLevelFor 把思考意图映射为 thinkingLevel；返回空串表示交给模型默认档位。
-// minimal 只发给 flash 系列，其余模型用 low；medium 只发给 flash 系列与 Gemini 3.1 Pro，
-// 其余模型用 high（Gemini 3 及以上未指定档位时的默认档位）。
+// minimal 只发给 flash 系列，其余模型用 low；medium 只发给 flash 系列、Gemini 3.1 Pro
+// 与 Gemini 4 Carbon，其余模型用 high。未指定档位时保留上游默认值。
 func geminiThinkingLevelFor(model string, intent claudeThinkingIntent) string {
 	tier := intent.tier
 	if tier == "" && intent.budgetTokens > 0 {
@@ -137,7 +133,7 @@ func geminiThinkingLevelFor(model string, intent claudeThinkingIntent) string {
 	if tier == "minimal" && !isFlash {
 		tier = "low"
 	}
-	if tier == "medium" && !isFlash && !strings.HasPrefix(name, "gemini-3.1-pro") {
+	if tier == "medium" && !isFlash && !strings.HasPrefix(name, "gemini-3.1-pro") && name != "gemini-4-carbon" {
 		tier = "high"
 	}
 	return tier
@@ -289,6 +285,23 @@ func dropClaudeHistoryThinkingBlocks(claudeBody []byte) []byte {
 		return claudeBody
 	}
 	return out
+}
+
+// rejectsVisibleHistoryReasoning 判断上游是否会因历史推理以可见正文出现而拒答。
+// Claude 会以 reasoning_extraction 拒答。
+func rejectsVisibleHistoryReasoning(model string) bool {
+	return ResolveThinkingProtocol(model) == ThinkingProtocolAnthropicStrict || isClaudeAnthropicModel(model)
+}
+
+// dropChatHistoryReasoning 清除 Chat Completions 历史消息里的推理内容（就地修改）。
+func dropChatHistoryReasoning(messages []apicompat.ChatMessage) {
+	for i := range messages {
+		messages[i].ReasoningContent = ""
+		messages[i].Reasoning = ""
+		if messages[i].Role == "assistant" {
+			messages[i].Content = dropChatReasoningContentParts(messages[i].Content)
+		}
+	}
 }
 
 // dropChatReasoningContentParts 删除 Chat Completions assistant 消息 content 数组里

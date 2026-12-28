@@ -85,11 +85,20 @@ describe('useQxNav', () => {
     expect(purchase?.label).toBe('nav.recharge')
   })
 
+  it('shows the enabled MCP entry in both simple menus', () => {
+    stores.current.authStore.isSimpleMode = true
+    stores.current.appStore.cachedPublicSettings = { mcp_enabled: true }
+    for (const admin of [false, true]) {
+      stores.current.authStore.isAdmin = admin
+      expect(collectNavPaths(nav().value)).toContain('/settings/mcp')
+    }
+  })
+
   it('applies simple mode for users', () => {
     stores.current.authStore.isSimpleMode = true
     const sections = nav().value
     expect(sections.map((s) => s.key)).toEqual(['console', 'account'])
-    expect(collectNavPaths(sections)).toEqual(['/dashboard', '/keys', '/monitor', '/profile'])
+    expect(collectNavPaths(sections)).toEqual(['/dashboard', '/keys', '/available-channels', '/monitor', '/profile'])
   })
 
   it('shows no navigation to regular users in backend mode', () => {
@@ -154,7 +163,7 @@ describe('useQxNav', () => {
     expect(sections.map((x) => x.key)).toEqual(['overview', 'resources', 'contentSecurity', 'system', 'myAccount'])
     expect(paths(s.overview)).toEqual(['/admin/dashboard', '/admin/ops', '/admin/usage'])
     expect(paths(s.resources)).toEqual(['/admin/groups', '/admin/accounts', '/admin/proxies', '/admin/plugins'])
-    expect(paths(s.myAccount)).toEqual(['/keys'])
+    expect(paths(s.myAccount)).toEqual(['/keys', '/available-channels', '/monitor'])
     expect(paths(s.system)).toEqual(['/admin/client-releases', '/admin/settings'])
   })
 

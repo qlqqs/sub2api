@@ -1,12 +1,10 @@
 package middleware
 
 import (
-	"errors"
 	"fmt"
 	"net/http"
 	"strings"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/httputil"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/requestmodel"
 
 	"github.com/gin-gonic/gin"
@@ -44,10 +42,19 @@ func RejectConflictingRequestFields() gin.HandlerFunc {
 			c.Next()
 			return
 		}
+		if isStagedFilesUploadRoute(c) {
+			// /v1/files 由内存暂存器直接流式校验单次 file 与 purpose 字段，
+			// 不在中间件层预读整个 multipart 请求体。
+			c.Next()
+			return
+		}
 
 		body, err := readGatewayAdmissionBody(c)
 		if err != nil {
-			abortGatewayBodyRead(c, err)
+			if RejectRequestBodyReadError(c, "middleware.request_field_conflict", err) {
+				return
+			}
+			AbortWithRequestBodyReadFailure(c, "middleware.request_field_conflict", err)
 			return
 		}
 		if doc := requestmodel.TrimUTF8BOM(body); len(doc) != len(body) && requestmodel.LooksLikeJSON(doc) {
@@ -65,16 +72,6 @@ func RejectConflictingRequestFields() gin.HandlerFunc {
 		writeGatewayInvalidRequest(c, http.StatusBadRequest, fmt.Sprintf("Request body declares field %.64q more than once", field))
 		c.Abort()
 	}
-}
-
-func abortGatewayBodyRead(c *gin.Context, err error) {
-	var maxErr *http.MaxBytesError
-	if errors.As(err, &maxErr) {
-		writeGatewayInvalidRequest(c, http.StatusRequestEntityTooLarge, httputil.BodyTooLargeMessage(maxErr.Limit))
-	} else {
-		writeGatewayInvalidRequest(c, http.StatusBadRequest, "Failed to read request body")
-	}
-	c.Abort()
 }
 
 // writeGatewayInvalidRequest 按入口协议输出 invalid_request_error：

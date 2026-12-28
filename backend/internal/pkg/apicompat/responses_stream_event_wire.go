@@ -23,14 +23,6 @@ import "encoding/json"
 // events.
 func (e ResponsesStreamEvent) MarshalJSON() ([]byte, error) {
 	switch e.Type {
-	case "response.output_text.annotation.added":
-		m := e.wireBase()
-		e.putItemID(m)
-		m["output_index"] = e.OutputIndex
-		m["content_index"] = e.ContentIndex
-		m["annotation_index"] = e.AnnotationIndex
-		m["annotation"] = e.Annotation
-		return json.Marshal(m)
 	case "response.output_text.delta", "response.output_text.done":
 		m := e.wireBase()
 		e.putItemID(m)
@@ -41,6 +33,35 @@ func (e ResponsesStreamEvent) MarshalJSON() ([]byte, error) {
 		} else {
 			m["delta"] = e.Delta
 		}
+		return json.Marshal(m)
+
+	case "response.refusal.delta", "response.refusal.done":
+		m := e.wireBase()
+		e.putItemID(m)
+		m["output_index"] = e.OutputIndex
+		m["content_index"] = e.ContentIndex
+		if e.Type == "response.refusal.done" {
+			m["refusal"] = e.Refusal
+		} else {
+			m["delta"] = e.Delta
+		}
+		return json.Marshal(m)
+
+	case "response.output_text.annotation.added":
+		m := e.wireBase()
+		e.putItemID(m)
+		m["output_index"] = e.OutputIndex
+		m["content_index"] = e.ContentIndex
+		m["annotation_index"] = e.AnnotationIndex
+		if e.Annotation != nil {
+			m["annotation"] = e.Annotation
+		}
+		return json.Marshal(m)
+
+	case "response.web_search_call.in_progress", "response.web_search_call.searching", "response.web_search_call.completed":
+		m := e.wireBase()
+		e.putItemID(m)
+		m["output_index"] = e.OutputIndex
 		return json.Marshal(m)
 
 	case "response.content_part.added", "response.content_part.done":
@@ -217,6 +238,10 @@ func responsesItemWire(item *ResponsesOutput) map[string]any {
 		m["call_id"] = item.CallID
 		m["execution"] = "client"
 		m["arguments"] = toolSearchCallArgumentsJSON(item.Arguments)
+	case "web_search_call":
+		if item.Action != nil {
+			m["action"] = item.Action
+		}
 	}
 	return m
 }

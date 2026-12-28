@@ -15,23 +15,6 @@ type AnthropicCitation struct {
 	Title     string `json:"title,omitempty"`
 	CitedText string `json:"cited_text,omitempty"`
 }
-type ResponsesAnnotation struct {
-	Type       string `json:"type"`
-	URL        string `json:"url"`
-	Title      string `json:"title"`
-	StartIndex int    `json:"start_index"`
-	EndIndex   int    `json:"end_index"`
-}
-type ChatURLCitation struct {
-	URL        string `json:"url"`
-	Title      string `json:"title"`
-	StartIndex int    `json:"start_index"`
-	EndIndex   int    `json:"end_index"`
-}
-type ChatAnnotation struct {
-	Type        string          `json:"type"`
-	URLCitation ChatURLCitation `json:"url_citation"`
-}
 
 func citationTextLength(s string) int { return utf8.RuneCountInString(s) }
 func mapAnthropicCitation(c AnthropicCitation, text string) *ResponsesAnnotation {
@@ -50,8 +33,8 @@ func mapAnthropicCitation(c AnthropicCitation, text string) *ResponsesAnnotation
 func chatAnnotations(in []ResponsesAnnotation, offset int) []ChatAnnotation {
 	var out []ChatAnnotation
 	for _, a := range in {
-		if a.Type == "url_citation" && a.URL != "" {
-			out = append(out, ChatAnnotation{"url_citation", ChatURLCitation{a.URL, a.Title, a.StartIndex + offset, a.EndIndex + offset}})
+		if annotation, ok := responsesAnnotationToChat(a, offset); ok {
+			out = append(out, annotation)
 		}
 	}
 	return out
@@ -109,7 +92,7 @@ func anthropicCitationTextDelta(s *AnthropicEventToResponsesState, text string) 
 		return nil
 	}
 	s.citations.sawText = true
-	s.TextAccum += text
+	s.TextAccum = appendStreamString(&s.textAccumBuffer, s.TextAccum, text)
 	return []ResponsesStreamEvent{makeResponsesEvent(s, "response.output_text.delta", &ResponsesStreamEvent{OutputIndex: s.OutputIndex, ContentIndex: s.ContentIndex, ItemID: s.CurrentItemID, Delta: text})}
 }
 func flushAnthropicCitationText(s *AnthropicEventToResponsesState, separator bool) []ResponsesStreamEvent {

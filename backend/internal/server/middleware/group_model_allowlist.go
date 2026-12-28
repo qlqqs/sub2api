@@ -40,8 +40,9 @@ func GroupModelAllowlist() gin.HandlerFunc {
 			return
 		}
 
-		if isResponsesWebSocketRoute(c) {
-			// Responses WS 长连接由 ResponsesWebSocket 校验首帧与每个 response.create。
+		if isResponsesWebSocketRoute(c) || isStagedFilesUploadRoute(c) {
+			// Responses WS 长连接由 ResponsesWebSocket 校验首帧与每个 response.create；
+			// /v1/files 仅流式暂存媒体且不携带 model，模型准入在引用该文件的推理请求上执行。
 			c.Next()
 			return
 		}
@@ -101,6 +102,17 @@ func isResponsesWebSocketRoute(c *gin.Context) bool {
 	return false
 }
 
+func isStagedFilesUploadRoute(c *gin.Context) bool {
+	if c == nil || c.Request == nil || c.Request.Method != http.MethodPost {
+		return false
+	}
+	switch c.FullPath() {
+	case "/v1/files", "/files":
+		return true
+	}
+	return false
+}
+
 // groupModelAllowlistModelsFromBody 读取请求体并提取客户端模型名，随后把请求体
 // 回填（PrereadBody），保证后续 handler 零拷贝重读。读取失败按现有合成中间件
 // 的方式返回 400/413（返回 false 表示已写出响应并 Abort）。
@@ -111,7 +123,10 @@ func isResponsesWebSocketRoute(c *gin.Context) bool {
 func groupModelAllowlistModelsFromBody(c *gin.Context) ([]string, bool) {
 	body, err := readGatewayAdmissionBody(c)
 	if err != nil {
-		abortGatewayBodyRead(c, err)
+		if RejectRequestBodyReadError(c, "middleware.group_model_allowlist", err) {
+			return nil, false
+		}
+		AbortWithRequestBodyReadFailure(c, "middleware.group_model_allowlist", err)
 		return nil, false
 	}
 	requestmodel.ResetRequestBody(c.Request, body)

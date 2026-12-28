@@ -90,7 +90,7 @@ func TestFinanceAggregationRetentionAndRecomputeWaitForRepair(t *testing.T) {
 			done := make(chan error, 1)
 			go func() {
 				if name == "retention" {
-					_, err := cleanupUsageLogsBatchWithRollupInvalidation(ctx, integrationDB, time.Unix(0, 0))
+					err := repo.cleanupUsageLogsBatches(ctx, time.Unix(0, 0))
 					done <- err
 				} else {
 					done <- repo.RecomputeRange(ctx, time.Unix(0, 0), time.Unix(3600, 0))

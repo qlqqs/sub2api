@@ -445,12 +445,14 @@ func createGroupUsageRollupTriggerTestSchema(t *testing.T, ctx context.Context, 
 	_, err = tx.ExecContext(ctx, `
 		CREATE TABLE users (id BIGINT PRIMARY KEY);
 		CREATE TABLE groups (id BIGINT PRIMARY KEY);
+		CREATE TABLE usage_user_daily_rollups (bucket_date date PRIMARY KEY);
 	`+usageLogsDDL)
 	require.NoError(t, err)
 
 	for _, migrationName := range []string{
 		"222_group_usage_daily_rollups.sql",
 		"223_group_usage_rollup_timezone.sql",
+		"251_group_usage_rollup_nonblocking_build.sql",
 	} {
 		migrationSQL, readErr := migrations.FS.ReadFile(migrationName)
 		require.NoError(t, readErr)

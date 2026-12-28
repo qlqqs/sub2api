@@ -43,6 +43,7 @@ function allPaths(admin: boolean): string[] {
   // 打开所有开关，取完整菜单
   stores.current.appStore.cachedPublicSettings = {
     available_channels_enabled: true,
+    mcp_enabled: true,
     affiliate_enabled: true,
     risk_control_enabled: true,
     plugin_management_enabled: true

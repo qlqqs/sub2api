@@ -68,6 +68,7 @@ export function useQxNav() {
   const isAdmin = computed(() => authStore.isAdmin)
 
   const flagChannelMonitor = makeSidebarFlag(FeatureFlags.channelMonitor)
+  const flagMCP = makeSidebarFlag(FeatureFlags.mcp)
   const flagPayment = makeSidebarFlag(FeatureFlags.payment)
   const flagAvailableChannels = makeSidebarFlag(FeatureFlags.availableChannels)
   const flagSubscription = makeSidebarFlag(FeatureFlags.subscription)
@@ -136,7 +137,7 @@ export function useQxNav() {
       { path: '/studio', label: t('qxTheme.studio.title'), icon: 'studio', featureFlag: flagStudio },
       { path: '/batch-image', label: t('nav.batchImage'), icon: 'batchImage', hideInSimpleMode: true, featureFlag: flagBatchImageAccess },
       { path: '/usage', label: t('nav.usage'), icon: 'usage', hideInSimpleMode: true },
-      { path: '/available-channels', label: t('nav.availableChannels'), icon: 'channel', hideInSimpleMode: true, featureFlag: flagAvailableChannels },
+      { path: '/available-channels', label: t('nav.availableChannels'), icon: 'channel', featureFlag: flagAvailableChannels },
       { path: '/monitor', label: t('nav.channelStatus'), icon: 'signal', featureFlag: flagChannelMonitor }
     )
     const billing: QxNavItem[] = [
@@ -148,6 +149,7 @@ export function useQxNav() {
     const account: QxNavItem[] = [
       { path: '/affiliate', label: t('nav.affiliate'), icon: 'users', hideInSimpleMode: true, featureFlag: flagAffiliate },
       { path: '/profile', label: t('nav.profile'), icon: 'user' },
+      { path: '/settings/mcp', label: t('mcp.title'), icon: 'mcp', featureFlag: flagMCP },
       ...customMenuItemsForUser.value
     ]
     return { console, billing, account }
@@ -246,7 +248,9 @@ export function useQxNav() {
 
     if (simple) {
       // 简单模式：上游隐藏「我的账户」，把 API 密钥插到管理菜单里；这里单独成一段。
-      sections.push(section('myAccount', [{ path: '/keys', label: t('nav.apiKeys'), icon: 'key' }]))
+      const { console, account } = buildSelfItems(false)
+      const simplePaths = new Set(['/keys', '/available-channels', '/monitor', '/settings/mcp'])
+      sections.push(...finalize([section('myAccount', [...console, ...account].filter(item => simplePaths.has(item.path)))]))
       return sections
     }
     const { console, billing, account } = buildSelfItems(false)

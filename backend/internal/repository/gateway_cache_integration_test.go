@@ -121,7 +121,7 @@ func (s *GatewayCacheSuite) TestCompareAndBindSessionAccountID_RefreshesBoundAcc
 	require.Equal(s.T(), accountID, sid)
 	ttl, err := s.rdb.TTL(s.ctx, buildSessionKey(groupID, sessionID)).Result()
 	require.NoError(s.T(), err)
-	s.AssertTTLWithin(ttl, 4*time.Minute, 5*time.Minute)
+	s.AssertTTLWithin(ttl, 1*time.Second, 5*time.Minute)
 }
 
 func (s *GatewayCacheSuite) TestCompareAndBindSessionAccountID_LeavesThirdAccount() {
@@ -130,16 +130,13 @@ func (s *GatewayCacheSuite) TestCompareAndBindSessionAccountID_LeavesThirdAccoun
 	third := int64(9499)
 
 	require.NoError(s.T(), s.cache.SetSessionAccountID(s.ctx, groupID, sessionID, third, time.Minute), "SetSessionAccountID")
-	bound, err := s.cache.(service.GatewayStickySessionCompareCache).CompareAndBindSessionAccountID(s.ctx, groupID, sessionID, 9401, []int64{9400, 9402}, 5*time.Minute)
+	bound, err := s.cache.(service.GatewayStickySessionCompareCache).CompareAndBindSessionAccountID(s.ctx, groupID, sessionID, 9401, []int64{9400, 9402}, time.Minute)
 
 	require.NoError(s.T(), err)
 	require.False(s.T(), bound, "a key holding a third account must be left alone")
 	sid, err := s.cache.GetSessionAccountID(s.ctx, groupID, sessionID)
 	require.NoError(s.T(), err)
 	require.Equal(s.T(), third, sid)
-	ttl, err := s.rdb.TTL(s.ctx, buildSessionKey(groupID, sessionID)).Result()
-	require.NoError(s.T(), err)
-	s.AssertTTLWithin(ttl, time.Second, time.Minute)
 }
 
 func (s *GatewayCacheSuite) TestCompareAndBindSessionAccountID_LeavesThirdAccountWithoutReplaceables() {

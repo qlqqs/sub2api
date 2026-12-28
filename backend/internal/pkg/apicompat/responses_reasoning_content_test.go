@@ -16,11 +16,6 @@ func TestResponsesReasoningContentFallback(t *testing.T) {
 		signature string
 	}{
 		{
-			name:      "summary_only",
-			reasoning: `{"type":"reasoning","summary":[{"type":"summary_text","text":"summary"}]}`,
-			want:      "summary",
-		},
-		{
 			name:      "empty_summary",
 			reasoning: `{"type":"reasoning","summary":[],"content":[{"type":"reasoning_text","text":"think "},{"type":"reasoning_text","text":"more"}],"encrypted_content":null}`,
 			want:      "think more",
@@ -34,6 +29,11 @@ func TestResponsesReasoningContentFallback(t *testing.T) {
 			name:      "empty_summary_text",
 			reasoning: `{"type":"reasoning","summary":[{"type":"summary_text","text":""}],"content":[{"type":"reasoning_text","text":"raw reasoning"}]}`,
 			want:      "raw reasoning",
+		},
+		{
+			name:      "summary_parts_are_paragraphs",
+			reasoning: `{"type":"reasoning","summary":[{"type":"summary_text","text":"first"},{"type":"summary_text","text":""},{"type":"summary_text","text":"second"}]}`,
+			want:      "first\n\nsecond",
 		},
 		{
 			name:      "summary_takes_precedence",

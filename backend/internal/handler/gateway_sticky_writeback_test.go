@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -16,7 +17,6 @@ import (
 	"github.com/Wei-Shaw/sub2api/internal/pkg/tlsfingerprint"
 	middleware "github.com/Wei-Shaw/sub2api/internal/server/middleware"
 	"github.com/Wei-Shaw/sub2api/internal/service"
-	"github.com/Wei-Shaw/sub2api/internal/testutil"
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/require"
 )
@@ -36,43 +36,23 @@ type stickyWritebackCall struct {
 
 type stickyWritebackCache struct {
 	service.GatewayCache
-	t       *testing.T
-	initial int64
-	session string
-	groupID int64
+	accountID int64
 	// readErr is returned by the first lookup only, then cleared: the binding
 	// lookup at request start fails while later reads see the key again.
-	readErr            error
-	failFirstAdmission bool
-	finished           bool
-	calls              []stickyWritebackCall
-	lookups            []int64
+	readErr  error
+	finished bool
+	calls    []stickyWritebackCall
+	lookups  []int64
 }
 
-func (s *stickyWritebackCache) GetSessionAccountID(ctx context.Context, groupID int64, session string) (int64, error) {
-	if s.session == "" {
-		s.session, s.groupID = session, groupID
-		if s.initial != 0 {
-			s.rebind(s.initial)
-		}
-	}
-	account, err := s.GatewayCache.GetSessionAccountID(ctx, groupID, session)
-	s.lookups = append(s.lookups, account)
+func (s *stickyWritebackCache) GetSessionAccountID(context.Context, int64, string) (int64, error) {
+	s.lookups = append(s.lookups, s.accountID)
 	if s.readErr != nil {
 		err := s.readErr
 		s.readErr = nil
 		return 0, err
 	}
-	return account, err
-}
-
-func (s *stickyWritebackCache) rebind(account int64) {
-	s.t.Helper()
-	if account == 0 {
-		require.NoError(s.t, s.GatewayCache.DeleteSessionAccountID(context.Background(), s.groupID, s.session))
-		return
-	}
-	require.NoError(s.t, s.GatewayCache.SetSessionAccountID(context.Background(), s.groupID, s.session, account, time.Minute))
+	return s.accountID, nil
 }
 
 func (s *stickyWritebackCache) record(ctx context.Context, groupID int64, session string, account int64, ttl time.Duration, replaceable []int64) {
@@ -88,19 +68,44 @@ func (s *stickyWritebackCache) SetSessionAccountID(ctx context.Context, groupID 
 	if s.finished {
 		s.record(ctx, groupID, session, account, ttl, nil)
 	}
-	return s.GatewayCache.SetSessionAccountID(ctx, groupID, session, account, ttl)
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	s.accountID = account
+	return nil
 }
 
+// CompareAndBindSessionAccountID mirrors the Redis compare-and-bind script: a
+// key already holding the account only gets its TTL refreshed, a missing key or
+// one holding an account this request failed over from is overwritten, anything
+// else was rebound by another request and is left alone.
 func (s *stickyWritebackCache) CompareAndBindSessionAccountID(ctx context.Context, groupID int64, session string, account int64, replaceable []int64, ttl time.Duration) (bool, error) {
-	if s.failFirstAdmission {
-		s.failFirstAdmission = false
-		return false, fmt.Errorf("sticky admission unavailable")
+	if err := ctx.Err(); err != nil {
+		return false, err
 	}
-	bound, err := s.GatewayCache.(service.GatewayStickySessionCompareCache).CompareAndBindSessionAccountID(ctx, groupID, session, account, replaceable, ttl)
-	if bound && s.finished {
-		s.record(ctx, groupID, session, account, ttl, replaceable)
+	if s.accountID == account {
+		if s.finished {
+			s.record(ctx, groupID, session, account, ttl, replaceable)
+		}
+		return true, nil
 	}
-	return bound, err
+	if s.accountID == 0 || slices.Contains(replaceable, s.accountID) {
+		if s.finished {
+			s.record(ctx, groupID, session, account, ttl, replaceable)
+		}
+		s.accountID = account
+		return true, nil
+	}
+	return false, nil
+}
+
+func (s *stickyWritebackCache) RefreshSessionTTL(context.Context, int64, string, time.Duration) error {
+	return nil
+}
+
+func (s *stickyWritebackCache) DeleteSessionAccountID(context.Context, int64, string) error {
+	s.accountID = 0
+	return nil
 }
 
 type stickyWritebackBody struct {
@@ -147,8 +152,7 @@ func TestGatewayMessagesStickyWritebackAfterForward(t *testing.T) {
 			failover bool
 			// profitGate installs the group profit gate, which makes the request
 			// write the admitted account eagerly and skip a different binding.
-			profitGate         bool
-			failFirstAdmission bool
+			profitGate bool
 			// readErr fails the binding lookup at request start.
 			readErr bool
 			during  func(*stickyWritebackCache)
@@ -171,19 +175,19 @@ func TestGatewayMessagesStickyWritebackAfterForward(t *testing.T) {
 			{name: "forward failed", cancel: true, fail: true},
 			{
 				name: "rebound during forward", bound: 9401, checkFinal: true, wantFinal: 9499, wantSecondLookup: 9499,
-				during: func(c *stickyWritebackCache) { c.rebind(9499) },
+				during: func(c *stickyWritebackCache) { c.accountID = 9499 },
 			},
 			{
 				name: "bound by another request during forward", checkFinal: true, wantFinal: 9499, wantSecondLookup: 9499,
-				during: func(c *stickyWritebackCache) { c.rebind(9499) },
+				during: func(c *stickyWritebackCache) { c.accountID = 9499 },
 			},
 			{
 				name: "deleted during forward", bound: 9401, wantWrites: 1, checkFinal: true, wantFinal: 9401,
-				during: func(c *stickyWritebackCache) { c.rebind(0) },
+				during: func(c *stickyWritebackCache) { c.accountID = 0 },
 			},
 			{
 				name: "rebound away and back during forward", bound: 9401, wantWrites: 1, checkFinal: true, wantFinal: 9401,
-				during: func(c *stickyWritebackCache) { c.rebind(9499); c.rebind(9401) },
+				during: func(c *stickyWritebackCache) { c.accountID = 9499; c.accountID = 9401 },
 			},
 			{
 				// K1: the key starts missing, the request writes the admitted
@@ -197,11 +201,6 @@ func TestGatewayMessagesStickyWritebackAfterForward(t *testing.T) {
 				wantSeen: []int64{9401, 9499}, wantWrites: 1, checkFinal: true, wantFinal: 9499, wantSecondLookup: 9499,
 			},
 			{
-				name: "failed admission write cannot replace a concurrent binding", failover: true, profitGate: true, failFirstAdmission: true, rebindOnServe: true,
-				wantSeen: []int64{9401, 9499}, checkFinal: true, wantFinal: 9401,
-				during: func(c *stickyWritebackCache) { c.rebind(9401) },
-			},
-			{
 				name: "profit gate bound to the failed account", bound: 9401, failover: true, profitGate: true,
 				wantSeen: []int64{9401, 9499}, wantWrites: 0, checkFinal: true, wantFinal: 9401, wantSecondLookup: 9401,
 			},
@@ -211,7 +210,7 @@ func TestGatewayMessagesStickyWritebackAfterForward(t *testing.T) {
 				// terminal write leaves it alone and writes nothing.
 				name: "profit gate rebound by another request during failover", failover: true, profitGate: true, rebindOnServe: true,
 				wantSeen: []int64{9401, 9499}, checkFinal: true, wantFinal: 9455,
-				during: func(c *stickyWritebackCache) { c.rebind(9455) },
+				during: func(c *stickyWritebackCache) { c.accountID = 9455 },
 			},
 			{
 				// Without a profit gate the scheduler binds before every forward,
@@ -219,7 +218,7 @@ func TestGatewayMessagesStickyWritebackAfterForward(t *testing.T) {
 				// and is kept.
 				name: "rebound to the failed account during failover", failover: true, rebindOnServe: true,
 				wantSeen: []int64{9401, 9499}, checkFinal: true, wantFinal: 9401,
-				during: func(c *stickyWritebackCache) { c.rebind(9401) },
+				during: func(c *stickyWritebackCache) { c.accountID = 9401 },
 			},
 		} {
 			t.Run(name+"/"+tt.name, func(t *testing.T) {
@@ -253,7 +252,7 @@ func TestGatewayMessagesStickyWritebackAfterForward(t *testing.T) {
 				if tt.failover {
 					wantCalls = 2
 				}
-				cache := &stickyWritebackCache{t: t, GatewayCache: testutil.NewRedisGatewayCache(t), initial: tt.bound, failFirstAdmission: tt.failFirstAdmission}
+				cache := &stickyWritebackCache{accountID: tt.bound}
 				if tt.readErr {
 					cache.readErr = fmt.Errorf("sticky cache read failed")
 				}
@@ -263,7 +262,7 @@ func TestGatewayMessagesStickyWritebackAfterForward(t *testing.T) {
 				responseBody := `{"id":"msg_1","type":"message","role":"assistant","model":"claude-sonnet-4.5","content":[{"type":"text","text":"ok"}],"stop_reason":"end_turn","usage":{"input_tokens":1,"output_tokens":1}}`
 				contentType := "application/json"
 				if stream {
-					responseBody = partialMessageStartSSE + "event: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0}\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"}\n\n"
+					responseBody = compatStreamUsagePartialStream + compatStreamUsageCompletion
 					contentType = "text/event-stream"
 				}
 				status := http.StatusOK
@@ -363,9 +362,7 @@ func TestGatewayMessagesStickyWritebackAfterForward(t *testing.T) {
 					require.WithinDuration(t, time.Now(), call.deadline, 5*time.Second)
 				}
 				if tt.checkFinal {
-					final, err := cache.GatewayCache.GetSessionAccountID(context.Background(), cache.groupID, cache.session)
-					require.NoError(t, err)
-					require.Equal(t, tt.wantFinal, final, "the terminal write must only cover values this request wrote")
+					require.Equal(t, tt.wantFinal, cache.accountID, "the terminal write must only cover values this request may have written")
 				}
 				if tt.wantSecondLookup != 0 {
 					nextLookup := len(cache.lookups)

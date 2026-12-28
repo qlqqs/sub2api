@@ -40,7 +40,7 @@ import { OFFICIAL_SYMBOL } from './balanceCurrency'
 /** 视频每秒单价展示的最多小数位；扣费按精确值计算。 */
 export const VIDEO_PRICE_DECIMALS = 4
 
-type TokenPrices = Pick<UserPricingInterval, 'input_price' | 'output_price' | 'cache_write_price' | 'cache_write_1h_price' | 'cache_read_price'>
+type TokenPrices = Pick<UserPricingInterval, 'input_price' | 'output_price' | 'cache_write_price' | 'cache_write_1h_price' | 'cache_write_12h_price' | 'cache_read_price'>
 
 export function resolveIntervalPrices(iv: UserPricingInterval, base: TokenPrices): UserPricingInterval {
   const price = (absolute: number | null | undefined, multiplier: number | null | undefined, fallback: number | null | undefined) =>
@@ -52,6 +52,7 @@ export function resolveIntervalPrices(iv: UserPricingInterval, base: TokenPrices
     cache_write_price: price(iv.cache_write_price, iv.cache_write_multiplier, base.cache_write_price),
     // Resolver uses an explicit cache-write price for both durations unless 1h is overridden.
     cache_write_1h_price: iv.cache_write_1h_price ?? iv.cache_write_price ?? price(null, iv.cache_write_multiplier, base.cache_write_1h_price),
+    cache_write_12h_price: iv.cache_write_12h_price ?? (base.cache_write_12h_price == null ? null : iv.cache_write_price ?? price(null, iv.cache_write_multiplier, base.cache_write_12h_price)),
     cache_read_price: price(iv.cache_read_price, iv.cache_read_multiplier, base.cache_read_price)
   }
 }
