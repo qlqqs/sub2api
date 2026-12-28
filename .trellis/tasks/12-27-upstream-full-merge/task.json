@@ -1,0 +1,27 @@
+{
+  "id": "upstream-full-merge",
+  "name": "upstream-full-merge",
+  "title": "全量合并上游 v0.2.33 到定制分支并记录",
+  "status": "completed",
+  "priority": "P2",
+  "creator": "qlqqs",
+  "assignee": "qlqqs",
+  "createdAt": "2026-12-27",
+  "completedAt": "2026-12-27",
+  "base_branch": "sub2api-custom",
+  "branch": "sub2api-custom",
+  "relatedFiles": [
+    ".trellis/tasks/12-27-upstream-full-merge/implement.md",
+    ".trellis/tasks/12-27-upstream-full-merge/verification.json",
+    ".trellis/tasks/12-27-upstream-full-merge/conflicts.txt",
+    ".trellis/upstream-sync/state.json",
+    ".trellis/upstream-sync/decisions.jsonl"
+  ],
+  "meta": {
+    "stage": "integrated",
+    "upstream_target": "efc24fdc0bc22376cb0c5652960c4637269155b9",
+    "pushed": false,
+    "deployed": false
+  },
+  "commit": "cc1477f69f1982a9c590d8e6b4c76be250fa654d"
+}

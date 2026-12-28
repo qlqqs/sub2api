@@ -1,0 +1,76 @@
+{
+  "product_commit": "cc1477f69f1982a9c590d8e6b4c76be250fa654d",
+  "tree_sha": "667775808bcbcb547d4269ffb148c70c70b7ce24",
+  "parents": [
+    "9df510a4716e4241b3f6dbd8b70ebfbedb0e46a0",
+    "efc24fdc0bc22376cb0c5652960c4637269155b9"
+  ],
+  "merge_base_sha": "8f2cbb53d9d1c40e1865b07ac460571f7d4c48de",
+  "toolchain": {
+    "go": "1.27.5",
+    "node": "24.22.1",
+    "pnpm": "9",
+    "golangci_lint": "2.14.0"
+  },
+  "exit_codes": {
+    "go test -p 6 -tags=unit -json ./...": 0,
+    "go test -tags=unit ./cmd/server && go build -tags embed -o <temp>/server ./cmd/server": 0,
+    "go test -p 4 -tags integration -overlay <temp>/overlay3.json ./...": 0,
+    "go test -tags=embed ./internal/web": 0,
+    "go vet ./...": 0,
+    "golangci-lint run --timeout=15m --concurrency=5 ./...": 0,
+    "go mod verify": 0,
+    "npx -y pnpm@9 lint:check": 0,
+    "npx -y pnpm@9 test:run --maxWorkers=7 --minWorkers=2": 0,
+    "npx -y pnpm@9 build": 0,
+    "npx -y pnpm@9 audit --prod --json": 1,
+    "python3 tools/check_pnpm_audit_exceptions.py --audit <temp>/audit.json --exceptions .github/audit-exceptions.yml": 0
+  },
+  "unit_test_events": "passed 38033 skipped 41",
+  "wire": "regenerated, cmd/server retested separately after generation",
+  "ent": "regeneration matched",
+  "frontend": {
+    "files": 492,
+    "passed": 4211,
+    "build_warning": "Vite chunks > 500 kB"
+  },
+  "integration": {
+    "postgresql": "16.16",
+    "redis": "7.0.15",
+    "mode": "Local isolated services. Temporary Go overlay replaced container startup in three test files.",
+    "initial_attempt_exit": 1,
+    "initial_attempt_issue": "Docker unavailable and reused test database. Final run used fresh database and isolated Redis databases."
+  },
+  "migrations": {
+    "added_sql": 12,
+    "retained_custom_sql": 21,
+    "applied_counts_by_run": {
+      "empty": [
+        329,
+        329
+      ],
+      "upgrade_from_custom": [
+        329,
+        329
+      ]
+    }
+  },
+  "audit": {
+    "info": 0,
+    "low": 2,
+    "moderate": 12,
+    "high": 2,
+    "critical": 0
+  },
+  "high_exceptions": [
+    "xlsx GHSA-4r6h-8v6p-xvw6",
+    "xlsx GHSA-5pgg-2g8v-p4x9"
+  ],
+  "diff_check": {
+    "exception": "backend/migrations/250_openai_cache_write_ttl.sql:25 new blank line at EOF, identical to upstream",
+    "other_paths_exit": 0
+  },
+  "browser_e2e": false,
+  "pushed": false,
+  "deployed": false
+}

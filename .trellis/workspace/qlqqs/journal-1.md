@@ -684,3 +684,7 @@ CI四项通过，已备份部署一号机sub2api-custom，运行revision核对�
 ## Session 35: 前端依赖漏洞修复发布
 
 2026-12-08，dompurify 升至 3.5.0、vue-i18n/@intlify 升至 11.4.23，安全扫描恢复通过。`9bd5c5952` 已部署到一号机，主应用健康，其他容器 ID 一致，部署前备份已保留。[发布记录](../../tasks/12-08-frontend-deps-advisories/release.md)
+
+## Session 36: 全量合并上游 v0.2.33
+
+2026-12-27，sub2api-custom。合并提交 `cc1477f69f1982a9c590d8e6b4c76be250fa654d`，上游游标推进至 `efc24fdc0`。处理 109 个冲突文件，前后端测试、构建和两种数据库迁移路径通过。原始依赖审计仍有两条 xlsx 高危告警，既有例外检查通过。未推送、未部署。[执行记录](../../tasks/12-27-upstream-full-merge/implement.md)

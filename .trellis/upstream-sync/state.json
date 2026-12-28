@@ -8,62 +8,60 @@
     "kind": "imported_baseline"
   },
   "last_fetched": {
-    "sha": "f53641e53c8da5efd959595c1eac696bdc0a3a57",
-    "observed_at": "2026-12-01T11:22:34.022368+00:00",
-    "evidence": ".trellis/tasks/10-27-upstream-sync/verification/2026-12-01-execution.md"
+    "sha": "efc24fdc0bc22376cb0c5652960c4637269155b9",
+    "observed_at": "2026-12-28T07:25:05+00:00",
+    "evidence": ".trellis/tasks/12-27-upstream-full-merge/implement.md"
   },
-  "local_main_sha": "f53641e53c8da5efd959595c1eac696bdc0a3a57",
+  "local_main_sha": "efc24fdc0bc22376cb0c5652960c4637269155b9",
   "origin_main_pushed": false,
   "last_contiguous_reviewed": {
-    "sha": "f53641e53c8da5efd959595c1eac696bdc0a3a57",
+    "sha": "efc24fdc0bc22376cb0c5652960c4637269155b9",
     "meaning": "scope dispositions cover every first-parent unit; NOT all patches technically reviewed/tested/integrated"
   },
-  "last_event_seq": 459,
+  "last_event_seq": 988,
   "latest_screening": {
-    "id": "2026-12-01-screening-round-2",
-    "task_path": ".trellis/tasks/12-01-upstream-screening-round-2",
-    "status": "screening_complete",
-    "event_seq": 389
+    "id": "2026-12-27-upstream-full-merge",
+    "task_path": ".trellis/tasks/12-27-upstream-full-merge",
+    "status": "full_merge_scope_complete",
+    "event_seq": 986
   },
   "active_run": {
-    "id": "2026-12-01-round2-last-five",
-    "custom_base_sha": "c859fa1e3a2998c6d5db705d09c40fbe2d0aa91a",
-    "upstream_target": "f53641e53c8da5efd959595c1eac696bdc0a3a57",
-    "candidate_branch": "upstream-sync/2026-12-01-round2c",
-    "candidate_worktree": "/home/qlqq/workspace/sub2api-upstream-round2c",
-    "task_path": ".trellis/tasks/12-01-upstream-screening-round-2",
+    "id": "2026-12-27-upstream-full-merge",
+    "custom_base_sha": "9df510a4716e4241b3f6dbd8b70ebfbedb0e46a0",
+    "upstream_target": "efc24fdc0bc22376cb0c5652960c4637269155b9",
+    "merge_base_sha": "8f2cbb53d9d1c40e1865b07ac460571f7d4c48de",
+    "task_path": ".trellis/tasks/12-27-upstream-full-merge",
+    "mode": "full_merge",
     "status": "integrated",
     "integration_status": "integrated",
     "records_synchronized": true,
     "target_commits": [
-      "a1c1d4d86adc1989533f4296f0bc3de85f585c12"
+      "cc1477f69f1982a9c590d8e6b4c76be250fa654d"
     ],
-    "pushed": true,
-    "pushed_custom_head": "7f7215f7a3808e1ff34e13e1444966f44fd5c19e",
-    "deployed": true,
-    "manifest_sha256": "ddf7c0050c35073233119ccba1b6e08fbcdda6e88acbeaba6b6aa1a5fd816e95",
-    "evidence": ".trellis/tasks/12-01-upstream-screening-round-2/implement.md",
-    "validation_evidence": ".trellis/tasks/12-01-upstream-screening-round-2/verification/last-five-validation.json",
+    "product_commit": "cc1477f69f1982a9c590d8e6b4c76be250fa654d",
+    "tree_sha": "667775808bcbcb547d4269ffb148c70c70b7ce24",
+    "pushed": false,
+    "deployed": false,
+    "evidence": ".trellis/tasks/12-27-upstream-full-merge/implement.md",
+    "validation_evidence": ".trellis/tasks/12-27-upstream-full-merge/verification.json",
     "scope_decisions": {
-      "selected": 5
+      "selected": 526
     },
-    "remaining_recommended_units": 0,
-    "baseline_manifests": [
-      ".trellis/tasks/10-27-upstream-sync/verification/2026-12-01-candidate-files.json",
-      ".trellis/tasks/12-01-upstream-screening-round-2/verification/first-three-files.json",
-      ".trellis/tasks/12-01-upstream-screening-round-2/verification/next-three-files.json"
-    ],
-    "product_commit": "a1c1d4d86adc1989533f4296f0bc3de85f585c12",
-    "candidate_branch_removed": true,
-    "candidate_worktree_removed": true,
-    "release_head": "444594aa2b54ce1073da44f3cbdd35f8dcc43d35"
+    "new_units": 262,
+    "reopened_units": 264,
+    "previously_selected_units": 41,
+    "quality_followups": [
+      "xlsx 高危告警两条，现有例外截至 2027-01-06",
+      "未运行浏览器端到端测试"
+    ]
   },
   "integrated_custom_commits": [
     "b95be64f6d06a9c617b4690ac1f0d50c78366d4d",
     "5957c600052bee92c7feaf5fd22b7af9647413df",
-    "a1c1d4d86adc1989533f4296f0bc3de85f585c12"
+    "a1c1d4d86adc1989533f4296f0bc3de85f585c12",
+    "cc1477f69f1982a9c590d8e6b4c76be250fa654d"
   ],
-  "shipped": true,
+  "shipped": false,
   "previous_runs": [
     {
       "id": "2026-10-27-maintenance",
@@ -306,6 +304,39 @@
       "baseline_manifests": [
         ".trellis/tasks/10-27-upstream-sync/verification/2026-12-01-candidate-files.json",
         ".trellis/tasks/12-01-upstream-screening-round-2/verification/first-three-files.json"
+      ],
+      "product_commit": "a1c1d4d86adc1989533f4296f0bc3de85f585c12",
+      "candidate_branch_removed": true,
+      "candidate_worktree_removed": true,
+      "release_head": "444594aa2b54ce1073da44f3cbdd35f8dcc43d35"
+    },
+    {
+      "id": "2026-12-01-round2-last-five",
+      "custom_base_sha": "c859fa1e3a2998c6d5db705d09c40fbe2d0aa91a",
+      "upstream_target": "f53641e53c8da5efd959595c1eac696bdc0a3a57",
+      "candidate_branch": "upstream-sync/2026-12-01-round2c",
+      "candidate_worktree": "/home/qlqq/workspace/sub2api-upstream-round2c",
+      "task_path": ".trellis/tasks/12-01-upstream-screening-round-2",
+      "status": "integrated",
+      "integration_status": "integrated",
+      "records_synchronized": true,
+      "target_commits": [
+        "a1c1d4d86adc1989533f4296f0bc3de85f585c12"
+      ],
+      "pushed": true,
+      "pushed_custom_head": "7f7215f7a3808e1ff34e13e1444966f44fd5c19e",
+      "deployed": true,
+      "manifest_sha256": "ddf7c0050c35073233119ccba1b6e08fbcdda6e88acbeaba6b6aa1a5fd816e95",
+      "evidence": ".trellis/tasks/12-01-upstream-screening-round-2/implement.md",
+      "validation_evidence": ".trellis/tasks/12-01-upstream-screening-round-2/verification/last-five-validation.json",
+      "scope_decisions": {
+        "selected": 5
+      },
+      "remaining_recommended_units": 0,
+      "baseline_manifests": [
+        ".trellis/tasks/10-27-upstream-sync/verification/2026-12-01-candidate-files.json",
+        ".trellis/tasks/12-01-upstream-screening-round-2/verification/first-three-files.json",
+        ".trellis/tasks/12-01-upstream-screening-round-2/verification/next-three-files.json"
       ],
       "product_commit": "a1c1d4d86adc1989533f4296f0bc3de85f585c12",
       "candidate_branch_removed": true,

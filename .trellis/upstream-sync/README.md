@@ -4,7 +4,7 @@
 
 - `decisions.jsonl`：追加事件是事实来源；按 unit_sha 聚合，后续事件更新状态而不覆盖历史。
 - `state.json`：当前摘要，可与事件和 Git 交叉核对。
-- 最近批次：`../tasks/10-31-upstream-maintenance-six/`；父任务 `../tasks/10-27-upstream-sync/`。
+- 最近批次见 [v0.2.33 全量合并](../tasks/12-27-upstream-full-merge/implement.md)；父任务 `../tasks/10-27-upstream-sync/`。
 
 **审查游标仅表示范围决定覆盖，并非所有补丁已技术审查/测试。** 查看 review_depth；选择实施 scope_triage_only 项时补技术审查。selected_partial 只采用所列源提交，其余仍延期。
 
@@ -26,7 +26,7 @@
 - 保留：本机e2e **394/395、FIN-24 FAIL**；原始生产依赖审计 **exit 1**。不因发布成功抹去这些结果。
 - 当前证据与后续：`../tasks/10-27-upstream-sync/verification/release-report.md`。下次从游标之后新单元及触发重开的旧项继续，不重复范围处置。
 
-## 当前批次：2026-10-31
+## 2026-10-31
 - 审查游标/本地main=d851a3847，46个first-parent单元有范围决定；origin/main未随本批推送。
 - 六项集成为5957c6000并推送custom；CI 41182664896全通过，七号机已部署同一revision，健康及限定只读验收通过。
 - 本机e2e442/442；原始/策略audit及正常缓存CSP失败仍开放，不冒充全绿。
@@ -43,3 +43,7 @@
 第二轮最后 5 项已移入 custom，11 项推荐全部完成。259 项中完整选入 31 项、部分选入 8 项、暂缓 180 项、模型专项 23 项、跳过 17 项。两轮累计 155 个产品文件已核对，尚未提交、推送或部署。[最后五项验证摘要](../tasks/12-01-upstream-screening-round-2/verification/last-five-validation.json)
 
 两轮已本地提交到 `sub2api-custom`，产品提交 `a1c1d4d86adc1989533f4296f0bc3de85f585c12` 包含经指纹复核的 155 个文件。39 项已映射到真实目标提交；4 个候选分支及其工作区已清理。未推送、未部署。[提交记录](../tasks/12-01-upstream-screening-round-2/implement.md)
+
+## 2026-12-27
+
+按用户选择全量合并 v0.2.33。本地 main 和下轮游标均为 `efc24fdc0`。定制分支合并提交 `cc1477f69` 覆盖上游历史。新增 262 个主线单元，重开 264 个历史单元，保留 41 个既有完整集成记录。本地验证与审计例外详见 [本轮执行记录](../tasks/12-27-upstream-full-merge/implement.md)。未推送、未部署。
