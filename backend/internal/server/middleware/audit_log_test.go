@@ -224,3 +224,41 @@ func TestAuditRecordsEveryMCPOAuthReadWithGrant(t *testing.T) {
 	require.Equal(t, "grant-1", logs[0].Extra["mcp_grant_id"])
 	require.Equal(t, "admin_list_users", logs[0].Extra["mcp_tool"])
 }
+
+func TestOAuthImportOmitsCredentialTextFromAudit(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	repo := &auditCaptureRepository{}
+	audit := service.NewAuditLogService(repo, nil)
+	audit.Start()
+	r := gin.New()
+	r.Use(func(c *gin.Context) { c.Set(string(ContextKeyUser), AuthSubject{UserID: 77}); c.Next() })
+	r.Use(gin.HandlerFunc(NewAuditLogMiddleware(audit)))
+	r.POST("/api/v1/admin/openai/import-jobs", func(c *gin.Context) { c.JSON(200, gin.H{"ok": true}) })
+	request := httptest.NewRequest("POST", "/api/v1/admin/openai/import-jobs", bytes.NewBufferString(`{"text":"demo@example.com----credential-canary----totp-canary----mail-canary"}`))
+	request.Header.Set("Content-Type", "application/json")
+	r.ServeHTTP(httptest.NewRecorder(), request)
+	audit.Stop()
+	repo.mu.Lock()
+	defer repo.mu.Unlock()
+	require.Len(t, repo.logs, 1)
+	require.Equal(t, "<credential-bearing body omitted>", repo.logs[0].RequestBody)
+}
+
+func TestAutoReloginOmitsLoginDataFromAudit(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	repo := &auditCaptureRepository{}
+	audit := service.NewAuditLogService(repo, nil)
+	audit.Start()
+	r := gin.New()
+	r.Use(func(c *gin.Context) { c.Set(string(ContextKeyUser), AuthSubject{UserID: 77}); c.Next() })
+	r.Use(gin.HandlerFunc(NewAuditLogMiddleware(audit)))
+	r.PUT("/api/v1/admin/openai/accounts/:id/auto-relogin", func(c *gin.Context) { c.JSON(200, gin.H{"ok": true}) })
+	request := httptest.NewRequest("PUT", "/api/v1/admin/openai/accounts/1/auto-relogin", bytes.NewBufferString(`{"enabled":true,"text":"synthetic-password-and-totp"}`))
+	request.Header.Set("Content-Type", "application/json")
+	r.ServeHTTP(httptest.NewRecorder(), request)
+	audit.Stop()
+	repo.mu.Lock()
+	defer repo.mu.Unlock()
+	require.Len(t, repo.logs, 1)
+	require.Equal(t, "<credential-bearing body omitted>", repo.logs[0].RequestBody)
+}

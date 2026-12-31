@@ -11,6 +11,7 @@ import (
 	"log/slog"
 	"net/http"
 	"os/exec"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -18,6 +19,7 @@ import (
 	"time"
 
 	pluginv1 "github.com/Wei-Shaw/sub2api/pkg/pluginapi/v1"
+	policy "github.com/Wei-Shaw/sub2api/pkg/schedulingcontrol"
 	hclog "github.com/hashicorp/go-hclog"
 	hcplugin "github.com/hashicorp/go-plugin"
 	"google.golang.org/grpc"
@@ -29,6 +31,8 @@ type pluginRuntime struct {
 	installation *PluginInstallation
 	client       *hcplugin.Client
 	api          pluginv1.TransportPluginClient
+	controlConn  grpc.ClientConnInterface
+	groupControl bool
 	inFlight     atomic.Int64
 	draining     atomic.Bool
 	done         chan struct{}
@@ -80,6 +84,7 @@ func startPluginRuntime(ctx context.Context, installation *PluginInstallation, s
 		installation: installation,
 		client:       client,
 		api:          api,
+		controlConn:  transportClient.Conn,
 		done:         make(chan struct{}),
 	}
 	infoCtx, cancel := context.WithTimeout(ctx, startTimeout)
@@ -94,6 +99,7 @@ func startPluginRuntime(ctx context.Context, installation *PluginInstallation, s
 		runtime.kill()
 		return nil, errors.New("插件运行时信息与已校验清单不一致")
 	}
+	runtime.groupControl = slices.Contains(info.Capabilities, policy.GroupProtocol)
 	health, err := api.Health(infoCtx, &pluginv1.HealthRequest{})
 	if err != nil || !health.Healthy {
 		runtime.kill()

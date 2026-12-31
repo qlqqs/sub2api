@@ -1,0 +1,10 @@
+[Unit]
+Description=Check retired Sub2API containers for %i every minute
+
+[Timer]
+OnStartupSec=60
+OnUnitInactiveSec=60
+Unit=sub2api-release-reap@%i.service
+
+[Install]
+WantedBy=timers.target

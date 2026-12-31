@@ -1,0 +1,9 @@
+[Unit]
+Description=Retire drained Sub2API containers for %i
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /home/qlqq/workspace/sub2api-pool/deploy/mapi-release/release.py --profile /home/qlqq/workspace/sub2api-pool/deploy/mapi-release/%i.json reap --wait 0
+SuccessExitStatus=75
+TimeoutStartSec=720
+Nice=10

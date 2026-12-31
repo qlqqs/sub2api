@@ -180,9 +180,12 @@ func ProvideOpenAITokenProvider(
 }
 
 // ProvidePluginManager preserves account-directory wiring when regenerating Wire.
-func ProvidePluginManager(repo PluginRepository, encryptor SecretEncryptor, cfg *config.Config, hostInfo PluginHostInfo, kvStore PluginKVStore, gateway *OpenAIGatewayService) *PluginManager {
+func ProvidePluginManager(repo PluginRepository, encryptor SecretEncryptor, cfg *config.Config, hostInfo PluginHostInfo, kvStore PluginKVStore, gateway *OpenAIGatewayService, generic *GatewayService, controlStore SchedulingControlStore) *PluginManager {
 	manager := NewPluginManager(repo, encryptor, cfg, hostInfo, kvStore)
 	manager.SetAccountDirectory(gateway)
+	manager.control = NewSchedulingControlService(controlStore, gateway)
+	gateway.schedulingControl = manager.control
+	generic.schedulingControl = manager.control
 	return manager
 }
 
@@ -287,6 +290,9 @@ func ProvideAccountTestService(
 	service.SetOpenAIGatewayService(openAIGatewayService)
 	service.SetSettingService(settingService)
 	service.SetPluginManager(pluginManager)
+	if pluginManager.control != nil {
+		pluginManager.control.probe = service.probeSchedulingControlAccount
+	}
 	return service
 }
 
@@ -880,6 +886,8 @@ func ProvideAPIKeyService(
 
 // ProviderSet is the Wire provider set for all services
 var ProviderSet = wire.NewSet(
+	ProvideAutoReloginService,
+	ProvidePoolMathService,
 	// Core services
 	ProvideAuthService,
 	NewPasskeyService,
@@ -988,6 +996,8 @@ var ProviderSet = wire.NewSet(
 	NewErrorPassthroughService,
 	NewTLSFingerprintProfileService,
 	ProvidePluginManager,
+	NewOAuthImportAccountService,
+	NewProxyGroupService,
 	NewDigestSessionStore,
 	ProvideIdempotencyCoordinator,
 	ProvideSystemOperationLockService,
@@ -1120,4 +1130,10 @@ func ProvideClaudeResetCreditService(accounts AccountRepository, tokens *ClaudeT
 	s := NewClaudeResetCreditService(accounts, tokens, proxies, settings)
 	s.ConfigureRedemption(idem, locks)
 	return s
+}
+
+func ProvideAutoReloginService(store AutoReloginStore, accounts AccountRepository, proxies ProxyRepository, oauth *OpenAIOAuthService, secrets SecretEncryptor, cache GeminiTokenCache, scheduler SchedulerCache, temp TempUnschedCache, blocker AccountRuntimeBlocker) *AutoReloginService {
+	svc := NewAutoReloginService(store, accounts, proxies, oauth, secrets, cache, scheduler, temp, blocker)
+	svc.Start()
+	return svc
 }

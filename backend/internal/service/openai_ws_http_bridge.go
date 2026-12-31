@@ -380,6 +380,13 @@ func (c *openAIWSToolCallReplayCollector) addItem(item gjson.Result) {
 	c.items = append(c.items, json.RawMessage(raw))
 }
 
+func writeInferenceExitWSError(c *gin.Context, write func([]byte) error) {
+	frame := buildOpenAIWSHTTPBridgeErrorEvent(http.StatusServiceUnavailable, ErrInferenceExitUnavailable.Error())
+	if write(frame) == nil {
+		markOpenAIWSClientVisibleFailure(c, "error", frame)
+	}
+}
+
 func buildOpenAIWSHTTPBridgeErrorEvent(statusCode int, message string) []byte {
 	message = strings.TrimSpace(message)
 	if message == "" {
@@ -396,6 +403,9 @@ func buildOpenAIWSHTTPBridgeErrorEvent(statusCode int, message string) []byte {
 			"type":    "upstream_error",
 			"message": message,
 		},
+	}
+	if message == ErrInferenceExitUnavailable.Error() {
+		event["error"] = map[string]any{"type": message, "code": message, "message": "Inference proxy unavailable"}
 	}
 	body, err := json.Marshal(event)
 	if err != nil {
@@ -618,8 +628,12 @@ func (s *OpenAIGatewayService) proxyOpenAIWSHTTPBridgeTurn(
 		if buildErr != nil {
 			return nil, buildErr
 		}
-		resp, err = s.doOpenAIUpstream(upstreamReq, proxyURL, account)
+		resp, err = s.doOpenAIInference(c, upstreamReq, proxyURL, account)
 		if err != nil {
+			if errors.Is(err, ErrInferenceExitUnavailable) {
+				writeInferenceExitWSError(c, writeClientMessage)
+				return nil, err
+			}
 			if turn == 1 {
 				return nil, s.handleOpenAIUpstreamTransportError(ctx, c, account, err, true)
 			}
@@ -634,8 +648,12 @@ func (s *OpenAIGatewayService) proxyOpenAIWSHTTPBridgeTurn(
 			break
 		}
 
-		respBody, _ := io.ReadAll(io.LimitReader(resp.Body, openAIWSHTTPBridgeErrorBodyLimitBytes))
+		respBody, readErr := io.ReadAll(io.LimitReader(resp.Body, openAIWSHTTPBridgeErrorBodyLimitBytes))
 		_ = resp.Body.Close()
+		if InferenceExitFailed(c, readErr) {
+			writeInferenceExitWSError(c, writeClientMessage)
+			return nil, ErrInferenceExitUnavailable
+		}
 		cyberHit := markOpenAICyberPolicyEvent(c, respBody, resp.StatusCode, nil)
 		if resp.StatusCode == http.StatusBadRequest {
 			errMsg := extractUpstreamErrorMessage(respBody)
@@ -856,6 +874,7 @@ func (s *OpenAIGatewayService) proxyOpenAIWSHTTPBridgeTurn(
 		responseModelObserver.ObserveOpenAI(upstreamMessage, eventType)
 		if responseID == "" && eventResponseID != "" {
 			responseID = eventResponseID
+			s.rememberProxyResponse(c, responseID)
 		}
 		if eventType != "" {
 			eventCount++
@@ -1080,6 +1099,12 @@ func (s *OpenAIGatewayService) proxyOpenAIWSHTTPBridgeTurn(
 			)
 			return resultWithUsage(), nil
 		}
+	}
+	if !bareErrorPending && hasInferenceExit(c) {
+		if !clientDisconnected {
+			writeInferenceExitWSError(c, writeClientMessage)
+		}
+		return resultWithUsage(), ErrInferenceExitUnavailable
 	}
 	if bareErrorPending {
 		if finalizeErr := finalizeBareError(); finalizeErr != nil {

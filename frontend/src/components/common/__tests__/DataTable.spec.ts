@@ -102,6 +102,23 @@ describe('DataTable', () => {
     expect(wrapper.findAll('tbody tr[aria-hidden="true"]')).toHaveLength(0)
   })
 
+  it('spans the visible footer columns and keeps the other cells aligned', async () => {
+    const columns = ['name', 'capacity', 'status', 'schedulable', 'actions'].map(key => ({ key, label: key }))
+    const wrapper = mount(DataTable, {
+      props: {
+        columns, data: [{ id: 1 }, { id: 2 }], footerColumnKeys: ['capacity', 'status', 'schedulable'],
+        showRowFooter: row => row.id === 1
+      },
+      slots: { 'column-footer': '<button>History</button>' }
+    })
+    const body = wrapper.get('tbody[data-index="0"]')
+    expect(body.find('td[colspan="3"]').text()).toBe('History')
+    expect(body.findAll('td[rowspan="2"]')).toHaveLength(2)
+    expect(wrapper.get('tbody[data-index="1"]').findAll('tr')).toHaveLength(1)
+    await wrapper.setProps({ columns: columns.filter(col => col.key !== 'status') })
+    expect(body.find('td[colspan="2"]').text()).toBe('History')
+  })
+
   it('switches to windowed rendering once row count exceeds virtualizeThreshold', async () => {
     const data = Array.from({ length: 12 }, (_, i) => ({ id: i + 1, name: `Row ${i + 1}` }))
     const wrapper = mount(DataTable, {

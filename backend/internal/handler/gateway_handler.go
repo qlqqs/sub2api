@@ -1155,6 +1155,10 @@ func (h *GatewayHandler) Messages(c *gin.Context) {
 			if accountReleaseFunc != nil {
 				accountReleaseFunc()
 			}
+			if service.InferenceExitFailed(c, err) {
+				h.handleStreamingAwareError(c, 503, "inference_exit_unavailable", "Inference proxy unavailable", streamStarted || c.Writer.Written())
+				return
+			}
 			if delegated {
 				h.recordDelegatedCyberPolicyIfMarked(c, currentAPIKey, account, currentSubscription, reqModel, err != nil && delegatedResult == nil, err, attemptBody, clientRequestedUsageFields(c, billingChannelMapping, reqModel, ""))
 			} else if service.GetOpsCyberPolicy(c) != nil {

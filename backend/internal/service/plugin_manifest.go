@@ -169,9 +169,12 @@ func (m PluginManifest) Validate() error {
 		return errors.New("插件必须声明至少一个能力")
 	}
 	for _, capability := range m.Capabilities {
-		if capability.ID != PluginCapabilityOpenAIOAuthOutbound || capability.Platform != PlatformOpenAI || capability.AccountType != AccountTypeOAuth {
-			return fmt.Errorf("初期仅支持能力 %s", PluginCapabilityOpenAIOAuthOutbound)
+		if (capability.ID != PluginCapabilityOpenAIOAuthOutbound && capability.ID != "openai.oauth.scheduling_control.v1") || capability.Platform != PlatformOpenAI || capability.AccountType != AccountTypeOAuth {
+			return fmt.Errorf("不支持插件能力 %s", capability.ID)
 		}
+	}
+	if len(m.Capabilities) != 1 {
+		return errors.New("每个插件只能声明一种能力")
 	}
 	runtimeEntry, ok := m.Runtimes[m.RuntimeKey()]
 	if !ok || !safePluginRelativePath(runtimeEntry.Path) {

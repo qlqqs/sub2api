@@ -329,6 +329,14 @@ func TestBuildSchedulerMetadataAccount_KeepsOpenAIWSFlags(t *testing.T) {
 	require.Nil(t, got.Extra["unused_large_field"])
 }
 
+func TestPoolMathVerdictSurvivesSchedulerProjection(t *testing.T) {
+	a := service.Account{Platform: service.PlatformOpenAI, Type: service.AccountTypeOAuth, Status: service.StatusActive, Schedulable: true,
+		Extra: map[string]any{service.PoolMathStatusExtraKey: "degraded"}}
+	projected := buildSchedulerMetadataAccount(a)
+	require.Equal(t, "degraded", projected.Extra[service.PoolMathStatusExtraKey])
+	require.True(t, projected.IsSchedulable(), "native scheduling is independent of a disabled controller")
+}
+
 func TestBuildSchedulerMetadataAccount_KeepsGrokMediaEligibility(t *testing.T) {
 	t.Run("explicit override", func(t *testing.T) {
 		account := service.Account{

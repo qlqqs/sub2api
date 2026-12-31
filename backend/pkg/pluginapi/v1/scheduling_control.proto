@@ -1,0 +1,11 @@
+syntax = "proto3";
+package sub2api.plugin.v1;
+import "google/protobuf/wrappers.proto";
+option go_package = "github.com/Wei-Shaw/sub2api/pkg/pluginapi/v1;pluginv1";
+
+// The Go adapter lives in scheduling_control.go. BytesValue contains the JSON
+// Request/Plan types from pkg/schedulingcontrol. This additive service is only
+// called for manifests declaring openai.oauth.scheduling_control.v1.
+service SchedulingControl {
+  rpc PlanScheduling(google.protobuf.BytesValue) returns (google.protobuf.BytesValue);
+}

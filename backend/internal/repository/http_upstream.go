@@ -205,20 +205,32 @@ func (s *httpUpstreamService) Do(req *http.Request, proxyURL string, accountID i
 		return nil, err
 	}
 	profile := service.HTTPUpstreamProfileDefault
+	var nodeID int64
 	if req != nil {
+		nodeID = service.InferenceProxyNodeID(req.Context())
 		profile = service.HTTPUpstreamProfileFromContext(req.Context())
 	}
 
 	// 获取或创建对应的客户端，并标记请求占用
-	entry, err := s.acquireClientWithProfile(proxyURL, accountID, accountConcurrency, profile)
+	entry, err := s.getClientEntryForNode(proxyURL, accountID, accountConcurrency, profile, true, true, nodeID)
 	if err != nil {
 		return nil, err
 	}
 
 	// 执行请求（按配置对上游 JSON 请求体做 gzip 压缩）
 	client := s.httpClientForUpstreamRequest(entry.client, req)
-	client = s.httpClientWithGzip(client)
-	client = httpClientWithGrokAccessDeniedFallback(client)
+	if nodeID > 0 {
+		if s.cfg != nil && len(s.cfg.Gateway.UpstreamGzipRequestHosts) > 0 {
+			req = s.gzipUpstreamRequestBody(req)
+		}
+		// Prevent net/http from replaying a POST on a stale pooled connection,
+		// including requests carrying an Idempotency-Key.
+		req = req.WithContext(req.Context())
+		req.GetBody = nil
+	} else {
+		client = s.httpClientWithGzip(client)
+		client = httpClientWithGrokAccessDeniedFallback(client)
+	}
 	resp, err := doUpstreamRequest(client, req, s.upstreamDrainTimeout())
 	if err != nil {
 		s.recordOpenAIHTTP2Failure(profile, entry.protocolMode, entry.proxyKey, err)
@@ -725,6 +737,10 @@ func (s *httpUpstreamService) getOrCreateClient(proxyURL string, accountID int64
 // markInFlight=true 时会标记进行中请求，用于请求路径防止被淘汰
 // enforceLimit=true 时会限制客户端数量，超限且无法淘汰时返回错误
 func (s *httpUpstreamService) getClientEntry(proxyURL string, accountID int64, accountConcurrency int, profile service.HTTPUpstreamProfile, markInFlight bool, enforceLimit bool) (*upstreamClientEntry, error) {
+	return s.getClientEntryForNode(proxyURL, accountID, accountConcurrency, profile, markInFlight, enforceLimit, 0)
+}
+
+func (s *httpUpstreamService) getClientEntryForNode(proxyURL string, accountID int64, accountConcurrency int, profile service.HTTPUpstreamProfile, markInFlight bool, enforceLimit bool, nodeID int64) (*upstreamClientEntry, error) {
 	// 获取隔离模式
 	isolation := s.getIsolationMode()
 	// 标准化代理 URL 并解析
@@ -734,10 +750,22 @@ func (s *httpUpstreamService) getClientEntry(proxyURL string, accountID int64, a
 	}
 	// 根据请求 profile（例如 OpenAI）选择协议模式
 	protocolMode := s.resolveProtocolMode(profile, proxyKey, parsedProxy)
+	if nodeID > 0 {
+		if parsedProxy == nil || accountID <= 0 {
+			return nil, service.ErrInferenceExitUnavailable
+		}
+		// Dedicated HTTP/1.1 pools avoid automatic HTTP/2 stream replay. A changed
+		// URL or credential evicts only this account's pool for this node.
+		isolation = config.ConnectionPoolIsolationAccount
+		protocolMode = upstreamProtocolModeOpenAIH1
+	}
 	settings := s.resolvePoolSettings(isolation, accountConcurrency)
 	settings = s.applyProfilePoolSettings(settings, profile)
 	// 构建缓存键（根据隔离策略不同）
 	cacheKey := buildCacheKey(isolation, proxyKey, accountID, protocolMode)
+	if nodeID > 0 {
+		cacheKey = fmt.Sprintf("inference:%d:%d", accountID, nodeID)
+	}
 	// 构建连接池配置键（用于检测配置变更）
 	poolKey := buildPoolKey(settings, protocolMode)
 

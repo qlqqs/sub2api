@@ -21,6 +21,7 @@ import (
 
 // Forward forwards request to OpenAI API
 func (s *OpenAIGatewayService) Forward(ctx context.Context, c *gin.Context, account *Account, body []byte) (*OpenAIForwardResult, error) {
+	s.captureProxyInference(c, account, body)
 	if openaivideo.File(ctx) != nil {
 		return s.forwardOpenAICodexVideoRead(ctx, c, account, body)
 	}
@@ -72,6 +73,16 @@ func (s *OpenAIGatewayService) Forward(ctx context.Context, c *gin.Context, acco
 	wsDecision := s.getOpenAIWSProtocolResolver().Resolve(account)
 	// 仅允许 WS 入站请求走 WS 上游，避免出现 HTTP -> WS 协议混用。
 	wsDecision = resolveOpenAIWSDecisionByClientTransport(wsDecision, GetOpenAIClientTransport(c))
+	if wsDecision.Transport == OpenAIUpstreamTransportResponsesWebsocketV2 && supportsInferenceExit(account) && s.proxyGroups != nil {
+		assigned, err := s.proxyGroups.store.Assigned(ctx, account.ID)
+		if err != nil {
+			return nil, ErrInferenceExitUnavailable
+		}
+		if assigned {
+			wsDecision.Transport = OpenAIUpstreamTransportHTTPSSE
+			wsDecision.Reason = "inference_proxy_group"
+		}
+	}
 	// 执行作用域必须取自客户端原始身份：后面的账号 namespace 改写与指纹收敛会改掉
 	// 请求体里的 client_metadata / prompt_cache_key，用改写后的值取键会让不同会话
 	// 落到同一个键，也会与 WS 接入路径按原始报文算出的键对不上。
@@ -1256,13 +1267,16 @@ func (s *OpenAIGatewayService) Forward(ctx context.Context, c *gin.Context, acco
 		// retry below can prove this attempt wrote nothing (keepalive comments are
 		// excluded, matching the first-output failover accounting).
 		attemptOutputSizeBefore := OpenAICompactKeepaliveAdjustedWrittenSize(c)
-		resp, err := s.doOpenAIUpstream(upstreamReq, proxyURL, account)
+		resp, err := s.doOpenAIInference(c, upstreamReq, proxyURL, account)
 		SetOpsLatencyMs(c, OpsUpstreamLatencyMsKey, time.Since(upstreamStart).Milliseconds())
 		if headerGuard != nil && headerGuard.stopHeaderWait() {
 			if resp != nil && resp.Body != nil {
 				_ = resp.Body.Close()
 			}
 			headerGuard.close()
+			if hasInferenceExit(c) || errors.Is(err, ErrInferenceExitUnavailable) {
+				return nil, ErrInferenceExitUnavailable
+			}
 			return nil, s.newOpenAIFirstOutputTimeoutError(
 				ctx, c, account, opsUpstreamProxyID(account), opsUpstreamProxyName(account),
 				startTime, originalModel, reasoningEffortValue,
@@ -1309,6 +1323,9 @@ func (s *OpenAIGatewayService) Forward(ctx context.Context, c *gin.Context, acco
 		if resp.StatusCode >= 400 {
 			respBody, readErr := s.readUpstreamErrorBodyWithError(resp)
 			_ = resp.Body.Close()
+			if InferenceExitFailed(c, readErr) {
+				return nil, ErrInferenceExitUnavailable
+			}
 			resp.Body = io.NopCloser(bytes.NewReader(respBody))
 
 			upstreamMsg := strings.TrimSpace(extractUpstreamErrorMessage(respBody))

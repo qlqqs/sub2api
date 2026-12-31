@@ -50,6 +50,8 @@ type LiveCallIdentity struct {
 }
 
 type LiveCallRecord struct {
+	ProxyNodeID     int64
+	ProxyAssignment string
 	CallID          string
 	CallHash        string
 	AccountID       int64
@@ -71,10 +73,12 @@ type LiveCallRecord struct {
 }
 
 type LiveCallCreated struct {
-	SDP      []byte
-	CallID   string
-	Location string
-	Account  *Account
+	proxyNodeID     int64
+	proxyAssignment string
+	SDP             []byte
+	CallID          string
+	Location        string
+	Account         *Account
 }
 
 // LiveCallStore 由 GatewayCache 的 Redis 实现可选提供，避免扩大旧缓存接口。

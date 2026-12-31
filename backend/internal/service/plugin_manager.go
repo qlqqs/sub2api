@@ -51,6 +51,8 @@ type PluginManager struct {
 	// accountDirectory 为声明了对应能力的插件提供账号目录与出站身份解析（敏感能力）；
 	// 通过 SetAccountDirectory 在启动装配阶段注入，为 nil 时插件拿不到该能力。
 	accountDirectory PluginAccountDirectory
+	control          *SchedulingControlService
+	controlErrors    map[int64]string
 
 	operationMu        sync.Mutex
 	mu                 sync.Mutex
@@ -65,6 +67,7 @@ type PluginManager struct {
 func NewPluginManager(repo PluginRepository, encryptor SecretEncryptor, cfg *config.Config, hostInfo PluginHostInfo, kvStore PluginKVStore) *PluginManager {
 	return &PluginManager{
 		repo:               repo,
+		controlErrors:      make(map[int64]string),
 		encryptor:          encryptor,
 		cfg:                cfg,
 		hostInfo:           hostInfo,
@@ -155,6 +158,10 @@ func (m *PluginManager) List(ctx context.Context) ([]*PluginInstallation, error)
 		} else if installation.State == PluginStateEnabled {
 			installation.RuntimeMessage = installation.LastError
 		}
+		if message := m.controlErrors[installation.ID]; message != "" {
+			installation.RuntimeMessage = message
+			installation.RuntimeHealthy = false
+		}
 		if route != nil && route.pluginID == installation.ID && route.runtime == nil {
 			installation.RuntimeMessage = route.unavailable
 		}
@@ -189,7 +196,7 @@ func (m *PluginManager) Install(ctx context.Context, reader io.Reader, installed
 	}
 	var previous *PluginInstallation
 	if existing, getErr := m.repo.GetByKey(ctx, packageInfo.PluginKey); getErr == nil {
-		if existing.State == PluginStateEnabled || hasEnabledOpenAIBinding(existing.Bindings) {
+		if existing.State == PluginStateEnabled || hasEnabledOpenAIBinding(existing.Bindings) || hasEnabledSchedulingControl(existing) {
 			cleanupErr := m.cleanupInstallationFiles(packageInfo)
 			return nil, errors.Join(errors.New("请先停用当前插件，再上传同 ID 的新版本"), cleanupErr)
 		}
@@ -275,6 +282,7 @@ func (m *PluginManager) reconcileOnce(ctx context.Context) error {
 		return fmt.Errorf("读取插件启用状态: %w", err)
 	}
 	m.cleanupStaleLocalInstallations(installations)
+	m.reconcileSchedulingControls(ctx, installations)
 	var enabled *PluginInstallation
 	for _, installation := range installations {
 		if !hasEnabledOpenAIBinding(installation.Bindings) {
@@ -370,6 +378,9 @@ func (m *PluginManager) reconcileOnce(ctx context.Context) error {
 	m.mu.Lock()
 	stale := make([]*pluginRuntime, 0, len(m.runtimes))
 	for id, candidate := range m.runtimes {
+		if isSchedulingControl(candidate.installation) {
+			continue
+		}
 		if candidate != runtime {
 			candidate.draining.Store(true)
 			stale = append(stale, candidate)
@@ -407,6 +418,9 @@ func (m *PluginManager) detachAllRuntimes() []*pluginRuntime {
 	defer m.mu.Unlock()
 	runtimes := make([]*pluginRuntime, 0, len(m.runtimes))
 	for id, runtime := range m.runtimes {
+		if isSchedulingControl(runtime.installation) {
+			continue
+		}
 		runtime.draining.Store(true)
 		runtimes = append(runtimes, runtime)
 		delete(m.runtimes, id)
@@ -419,6 +433,9 @@ func (m *PluginManager) publishUnavailableRoute(pluginID int64, rollout int, mes
 	m.mu.Lock()
 	stale := make([]*pluginRuntime, 0, len(m.runtimes))
 	for id, runtime := range m.runtimes {
+		if isSchedulingControl(runtime.installation) {
+			continue
+		}
 		runtime.draining.Store(true)
 		stale = append(stale, runtime)
 		delete(m.runtimes, id)
@@ -564,10 +581,10 @@ func (m *PluginManager) Enable(ctx context.Context, id int64, acceptUntested boo
 	if err != nil {
 		return nil, err
 	}
-	if active := m.route.Load(); active != nil && active.pluginID != id {
+	if active := m.route.Load(); !isSchedulingControl(installation) && active != nil && active.pluginID != id {
 		return nil, errors.New("OpenAI OAuth 出站能力已有启用插件，请先停用当前插件")
 	}
-	if installation.State == PluginStateEnabled && hasEnabledOpenAIBinding(installation.Bindings) {
+	if installation.State == PluginStateEnabled && (hasEnabledOpenAIBinding(installation.Bindings) || hasEnabledSchedulingControl(installation)) {
 		installation.Compatibility = EvaluatePluginCompatibility(installation.Manifest, m.hostInfo)
 		m.mu.Lock()
 		runtime := m.runtimes[id]
@@ -576,6 +593,9 @@ func (m *PluginManager) Enable(ctx context.Context, id int64, acceptUntested boo
 		if installation.RuntimeHealthy {
 			return installation, nil
 		}
+	}
+	if isSchedulingControl(installation) && rolloutPercent != 100 {
+		return nil, errors.New("调度控制插件必须全量启用")
 	}
 	compatibility := EvaluatePluginCompatibility(installation.Manifest, m.hostInfo)
 	if !compatibility.Compatible {
@@ -625,6 +645,37 @@ func (m *PluginManager) Enable(ctx context.Context, id int64, acceptUntested boo
 	if err != nil {
 		return nil, err
 	}
+
+	if isSchedulingControl(result) {
+		var applyErr error
+		if m.control == nil {
+			applyErr = errors.New("宿主未配置调度控制服务")
+		} else {
+			raw, e := m.decryptConfig(result)
+			if e != nil {
+				applyErr = e
+			} else {
+				applyErr = m.control.reconcile(ctx, result, runtime, raw)
+			}
+		}
+		if applyErr != nil {
+			for i := range result.Bindings {
+				result.Bindings[i].Enabled = false
+			}
+			rollbackCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+			defer cancel()
+			stateErr := m.repo.UpdateBindingsAndState(rollbackCtx, id, result.Bindings, PluginStateDisabled, "调度控制启用失败", nil, "", result.BinarySHA256)
+			m.mu.Lock()
+			m.removeRuntimeLocked(id)
+			m.mu.Unlock()
+			runtime.kill()
+			var releaseErr error
+			if stateErr == nil && m.control != nil {
+				releaseErr = m.control.release(rollbackCtx, id)
+			}
+			return nil, errors.Join(applyErr, stateErr, releaseErr)
+		}
+	}
 	result.Compatibility = compatibility
 	result.RuntimeHealthy = true
 	result.RuntimeMessage = "插件进程运行中"
@@ -652,6 +703,11 @@ func (m *PluginManager) Disable(ctx context.Context, id int64) (*PluginInstallat
 	if runtime != nil {
 		runtime.drain(10 * time.Second)
 	}
+	if isSchedulingControl(installation) && m.control != nil {
+		if err := m.control.release(ctx, id); err != nil {
+			return nil, err
+		}
+	}
 	return m.Get(ctx, id)
 }
 
@@ -664,9 +720,15 @@ func (m *PluginManager) Delete(ctx context.Context, id int64) error {
 		m.mu.Unlock()
 		return err
 	}
-	if installation.State == PluginStateEnabled || hasEnabledOpenAIBinding(installation.Bindings) {
+	if installation.State == PluginStateEnabled || hasEnabledOpenAIBinding(installation.Bindings) || hasEnabledSchedulingControl(installation) {
 		m.mu.Unlock()
 		return errors.New("请先停用插件，再执行卸载")
+	}
+	if isSchedulingControl(installation) && m.control != nil {
+		if err := m.control.release(ctx, id); err != nil {
+			m.mu.Unlock()
+			return err
+		}
 	}
 	if err := m.repo.Delete(ctx, id, installation.BinarySHA256); err != nil {
 		m.mu.Unlock()
@@ -740,6 +802,10 @@ func (m *PluginManager) SaveConfig(ctx context.Context, id int64, raw json.RawMe
 	}
 	if runtime != nil {
 		applyCtx, cancel := context.WithTimeout(ctx, 15*time.Second)
+		if isSchedulingControl(installation) && !runtime.groupControl && normalized.(map[string]any)["group_tiers"] != nil {
+			cancel()
+			return nil, errors.New("请先升级调度插件以启用分组层级")
+		}
 		canonical, err = runtime.validateAndApplyNormalizedConfig(applyCtx, canonical)
 		cancel()
 		if err != nil {
@@ -833,6 +899,12 @@ func (m *PluginManager) Status(ctx context.Context, id int64) (*pluginv1.HealthR
 	m.mu.Unlock()
 	if runtime == nil {
 		return &pluginv1.HealthResponse{Healthy: false, Message: "插件未运行"}, nil
+	}
+	m.mu.Lock()
+	controlError := m.controlErrors[id]
+	m.mu.Unlock()
+	if controlError != "" {
+		return &pluginv1.HealthResponse{Healthy: false, Message: controlError}, nil
 	}
 	statusCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
@@ -1031,6 +1103,9 @@ func (m *PluginManager) publishRuntimeLocked(installation *PluginInstallation, r
 		old.kill()
 	}
 	m.runtimes[installation.ID] = runtime
+	if isSchedulingControl(installation) {
+		return
+	}
 	m.route.Store(&pluginRoute{
 		pluginID:       installation.ID,
 		runtime:        runtime,

@@ -67,21 +67,22 @@
               @change="toggleRowSelection(row, index, ($event.target as HTMLInputElement).checked)"
             />
           </div>
-          <div
-            v-for="column in dataColumns"
-            :key="column.key"
-            :data-field="column.key"
-            class="flex min-w-0 items-start justify-between gap-4"
-          >
-            <span class="text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-dark-400">
-              {{ column.label }}
-            </span>
-            <div class="min-w-0 max-w-full [overflow-wrap:anywhere] text-right text-sm text-gray-900 dark:text-gray-100">
-              <slot :name="`cell-${column.key}`" :row="row" :value="row[column.key]" :expanded="actionsExpanded">
-                {{ column.formatter ? column.formatter(row[column.key], row) : row[column.key] }}
-              </slot>
+          <template v-for="column in dataColumns" :key="column.key">
+            <div
+              :data-field="column.key"
+              class="flex min-w-0 items-start justify-between gap-4"
+            >
+              <span class="text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-dark-400">
+                {{ column.label }}
+              </span>
+              <div class="min-w-0 max-w-full [overflow-wrap:anywhere] text-right text-sm text-gray-900 dark:text-gray-100">
+                <slot :name="`cell-${column.key}`" :row="row" :value="row[column.key]" :expanded="actionsExpanded">
+                  {{ column.formatter ? column.formatter(row[column.key], row) : row[column.key] }}
+                </slot>
+              </div>
             </div>
-          </div>
+            <slot v-if="column.key === footerColumns[footerColumns.length - 1]?.key && hasRowFooter(row)" name="column-footer" :row="row" />
+          </template>
           <div v-if="hasActionsColumn" class="border-t border-gray-200 pt-3 dark:border-dark-700">
             <slot name="cell-actions" :row="row" :value="row['actions']" :expanded="actionsExpanded"></slot>
           </div>
@@ -166,7 +167,7 @@
           </th>
         </tr>
       </thead>
-      <tbody class="table-body divide-y divide-gray-200 bg-white dark:divide-dark-700 dark:bg-dark-900">
+      <tbody v-if="loading || !data?.length" class="table-body divide-y divide-gray-200 bg-white dark:divide-dark-700 dark:bg-dark-900">
         <!-- Loading skeleton -->
         <tr v-if="loading" v-for="i in 5" :key="i">
           <td v-if="selectable" class="w-11 min-w-11 px-3 py-4">
@@ -200,19 +201,21 @@
           </td>
         </tr>
 
-        <!-- Data rows: windowed when large, fully rendered when small (shared row/cell template) -->
-        <template v-else>
-          <tr v-if="virtualPaddingTop > 0" aria-hidden="true">
+      </tbody>
+      <template v-else>
+        <tbody v-if="virtualPaddingTop > 0">
+          <tr aria-hidden="true">
             <td :colspan="tableColumnCount"
                 :style="{ height: virtualPaddingTop + 'px', padding: 0, border: 'none' }">
             </td>
           </tr>
+        </tbody>
+        <tbody v-for="item in renderRows" :key="resolveRowKey(item.row, item.index)"
+          :data-index="item.index" :ref="item.measure ? measureElement : undefined"
+          class="table-body border-b border-gray-200 bg-white last:border-b-0 dark:border-dark-700 dark:bg-dark-900">
           <tr
-            v-for="item in renderRows"
-            :key="resolveRowKey(item.row, item.index)"
             :data-row-id="resolveRowKey(item.row, item.index)"
             :data-index="item.index"
-            :ref="item.measure ? measureElement : undefined"
             class="hover:bg-gray-50 dark:hover:bg-dark-800"
             :class="{
               'cursor-pointer': clickableRows,
@@ -220,7 +223,7 @@
             }"
             @click="clickableRows && emit('rowClick', item.row)"
           >
-            <td v-if="selectable" class="w-11 min-w-11 px-3 py-4 text-center">
+            <td v-if="selectable" :rowspan="hasRowFooter(item.row) ? 2 : undefined" class="w-11 min-w-11 px-3 py-4 text-center">
               <input
                 type="checkbox"
                 class="h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500 dark:border-dark-600 dark:bg-dark-800"
@@ -234,8 +237,10 @@
             <td
               v-for="(column, colIndex) in columns"
               :key="column.key"
+              :rowspan="hasRowFooter(item.row) && !footerColumnKeys?.includes(column.key) ? 2 : undefined"
               :class="[
-                'whitespace-nowrap py-4 text-sm text-gray-900 dark:text-gray-100',
+                hasRowFooter(item.row) && footerColumnKeys?.includes(column.key) ? '!pt-3 !pb-1 !border-b-0 align-bottom' : 'py-4',
+                'whitespace-nowrap text-sm text-gray-900 dark:text-gray-100',
                 getAdaptivePaddingClass(),
                 getStickyColumnClass(column, colIndex),
                 column.class
@@ -251,13 +256,20 @@
               </slot>
             </td>
           </tr>
-          <tr v-if="virtualPaddingBottom > 0" aria-hidden="true">
+          <tr v-if="hasRowFooter(item.row)">
+            <td :colspan="footerColumns.length" :class="[getAdaptivePaddingClass(), '!pt-1 !pb-3 align-top']">
+              <slot name="column-footer" :row="item.row" />
+            </td>
+          </tr>
+        </tbody>
+        <tbody v-if="virtualPaddingBottom > 0">
+          <tr aria-hidden="true">
             <td :colspan="tableColumnCount"
                 :style="{ height: virtualPaddingBottom + 'px', padding: 0, border: 'none' }">
             </td>
           </tr>
-        </template>
-      </tbody>
+        </tbody>
+      </template>
     </table>
   </div>
 </template>
@@ -430,6 +442,9 @@ onUnmounted(() => {
 })
 
 interface Props {
+  /** Adjacent visible columns spanned by the optional per-row footer. */
+  footerColumnKeys?: readonly string[]
+  showRowFooter?: (row: any) => boolean
   columns: Column[]
   data: any[]
   loading?: boolean
@@ -483,6 +498,9 @@ const props = withDefaults(defineProps<Props>(), {
   selectable: false,
   selectedKeys: () => []
 })
+
+const footerColumns = computed(() => props.columns.filter(column => props.footerColumnKeys?.includes(column.key)))
+const hasRowFooter = (row: any) => footerColumns.value.length > 0 && (props.showRowFooter?.(row) ?? true)
 
 const sortKey = ref<string>('')
 const sortOrder = ref<'asc' | 'desc'>('asc')

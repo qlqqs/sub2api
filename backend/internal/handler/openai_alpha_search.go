@@ -213,6 +213,10 @@ func (h *OpenAIGatewayHandler) AlphaSearch(c *gin.Context) {
 			}
 			return h.gatewayService.ForwardAlphaSearch(c.Request.Context(), c, account, forwardBody)
 		}()
+		if service.InferenceExitFailed(c, err) {
+			h.handleStreamingAwareErrorWithCode(c, http.StatusServiceUnavailable, "inference_exit_unavailable", "inference_exit_unavailable", "Inference proxy unavailable", streamStarted || c.Writer.Written(), false)
+			return
+		}
 		service.SetOpsLatencyMs(c, service.OpsResponseLatencyMsKey, time.Since(forwardStart).Milliseconds())
 
 		if err == nil {

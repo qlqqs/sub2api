@@ -128,6 +128,19 @@ func (h *PluginHandler) Delete(c *gin.Context) {
 	response.Success(c, gin.H{"message": "插件已卸载"})
 }
 
+func (h *PluginHandler) SchedulingDirectory(c *gin.Context) {
+	id, ok := pluginIDParam(c)
+	if !ok {
+		return
+	}
+	directory, err := h.manager.SchedulingDirectory(c.Request.Context(), id)
+	if err != nil {
+		response.ErrorFrom(c, err)
+		return
+	}
+	response.Success(c, directory)
+}
+
 func (h *PluginHandler) GetConfig(c *gin.Context) {
 	id, ok := pluginIDParam(c)
 	if !ok {

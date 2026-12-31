@@ -426,6 +426,9 @@ func (s *AccountTestService) TestAccountConnection(c *gin.Context, accountID int
 	if err != nil {
 		return s.sendErrorAndEnd(c, "Account not found")
 	}
+	if background, _ := ctx.Value(schedulingControlProbeKey{}).(bool); background && !s.backgroundProbeEligible(ctx, account, modelID, true) {
+		return s.sendErrorAndEnd(c, "Account is unavailable for background probing")
+	}
 	bindAccountTestPlatform(c, account)
 
 	// Synthetic UI load-test accounts exercise the real SSE parsing and modal
@@ -985,7 +988,10 @@ func (s *AccountTestService) testOpenAIAccountConnection(c *gin.Context, account
 	// A standard Platform API connectivity test must not identify as Codex:
 	// an organization can have Responses access without Codex API-key access.
 	officialAPIKey := credentialAccount.IsOpenAIApiKey() && isOfficialOpenAIModelsBaseURL(apiURL)
-	payload := createOpenAITestPayload(upstreamTestModelID, isOAuth)
+	payload := createOpenAITestPayloadWithPrompt(upstreamTestModelID, isOAuth, prompt)
+	if c.GetBool(poolMathProbeContextKey) {
+		payload["reasoning"] = map[string]any{"effort": c.GetString(poolMathReasoningContextKey)}
+	}
 	if officialAPIKey {
 		delete(payload, "instructions")
 	}
@@ -1051,9 +1057,18 @@ func (s *AccountTestService) testOpenAIAccountConnection(c *gin.Context, account
 
 	resp, err := s.doOpenAIAccountTestUpstream(req, proxyURL, account, true)
 	if err != nil {
+		if c.GetBool(poolMathProbeContextKey) {
+			c.Set(poolMathProbeReasonKey, poolMathTransportReason(err))
+		}
 		return s.sendErrorAndEnd(c, fmt.Sprintf("Request failed: %s", err.Error()))
 	}
 	defer func() { _ = resp.Body.Close() }()
+	var responseBody io.Reader = resp.Body
+	if c.GetBool(poolMathProbeContextKey) {
+		c.Set(poolMathHTTPStatusKey, resp.StatusCode)
+		// Math scoring needs a complete terminal event; oversized or truncated streams are inconclusive.
+		responseBody = io.LimitReader(resp.Body, 1<<20)
+	}
 
 	if isOAuth && s.accountRepo != nil {
 		if updates, err := extractOpenAICodexProbeUpdates(resp); err == nil && len(updates) > 0 {
@@ -1063,7 +1078,17 @@ func (s *AccountTestService) testOpenAIAccountConnection(c *gin.Context, account
 	}
 
 	if resp.StatusCode != http.StatusOK {
-		body, _ := io.ReadAll(resp.Body)
+		if c.GetBool(poolMathProbeContextKey) {
+			// Isolate failures from math health. Read a bounded error only to select
+			// a fixed diagnostic category, then discard the provider body.
+			body, _ := io.ReadAll(io.LimitReader(responseBody, 16<<10))
+			if resp.StatusCode == http.StatusTooManyRequests {
+				s.reconcileOpenAI429State(ctx, account, resp.Header, body)
+			}
+			c.Set(poolMathProbeReasonKey, poolMathHTTPReason(body))
+			return s.sendErrorAndEnd(c, fmt.Sprintf("Pool math HTTP status %d", resp.StatusCode))
+		}
+		body, _ := io.ReadAll(responseBody)
 		body = redactAgentIdentitySensitiveBodyForAccount(ctx, s.accountRepo, credentialAccount, body)
 		if !agentIdentityTaskRecoveryWasTried(ctx) && credentialAccount.IsOpenAIAgentIdentity() && isAgentIdentityTaskInvalidHTTPResponse(resp.StatusCode, body) {
 			expectedTaskID := credentialAccount.GetCredential("task_id")
@@ -1085,7 +1110,7 @@ func (s *AccountTestService) testOpenAIAccountConnection(c *gin.Context, account
 	}
 
 	// Process SSE stream
-	return s.processOpenAIStream(c, resp.Body)
+	return s.processOpenAIStream(c, responseBody)
 }
 
 // testGrokAccountConnection routes Grok admin connectivity tests by explicit mode first,
@@ -2881,6 +2906,13 @@ func (s *AccountTestService) processGeminiStream(c *gin.Context, body io.Reader)
 
 // createOpenAITestPayload creates a test payload for OpenAI Responses API
 func createOpenAITestPayload(modelID string, isOAuth bool) map[string]any {
+	return createOpenAITestPayloadWithPrompt(modelID, isOAuth, "")
+}
+
+func createOpenAITestPayloadWithPrompt(modelID string, isOAuth bool, prompt string) map[string]any {
+	if strings.TrimSpace(prompt) == "" {
+		prompt = "hi"
+	}
 	payload := map[string]any{
 		"model": modelID,
 		"input": []map[string]any{
@@ -2889,7 +2921,7 @@ func createOpenAITestPayload(modelID string, isOAuth bool) map[string]any {
 				"content": []map[string]any{
 					{
 						"type": "input_text",
-						"text": "hi",
+						"text": prompt,
 					},
 				},
 			},
@@ -3137,6 +3169,9 @@ func (s *AccountTestService) processOpenAIStream(c *gin.Context, body io.Reader)
 			s.sendEvent(c, TestEvent{Type: "test_complete", Success: true})
 			return nil
 		case "response.failed":
+			if c.GetBool(poolMathProbeContextKey) {
+				c.Set(poolMathProbeReasonKey, "upstream_error")
+			}
 			errorMsg := "OpenAI response failed"
 			if responseData, ok := data["response"].(map[string]any); ok {
 				if errData, ok := responseData["error"].(map[string]any); ok {
@@ -3147,6 +3182,9 @@ func (s *AccountTestService) processOpenAIStream(c *gin.Context, body io.Reader)
 			}
 			return s.sendErrorAndEnd(c, errorMsg)
 		case "error":
+			if c.GetBool(poolMathProbeContextKey) {
+				c.Set(poolMathProbeReasonKey, "upstream_error")
+			}
 			errorMsg := "Unknown error"
 			if errData, ok := data["error"].(map[string]any); ok {
 				if msg, ok := errData["message"].(string); ok {
@@ -3429,6 +3467,11 @@ func (s *AccountTestService) sendEvent(c *gin.Context, event TestEvent) {
 
 // sendErrorAndEnd sends an error event and ends the stream
 func (s *AccountTestService) sendErrorAndEnd(c *gin.Context, errorMsg string) error {
+	if c.GetBool(poolMathProbeContextKey) {
+		reason := poolMathFailureReason(c, errorMsg)
+		c.Set(poolMathProbeReasonKey, reason)
+		errorMsg = "Pool math probe did not complete (" + reason + ")"
+	}
 	logAccountTestError(c, errorMsg)
 	s.sendEvent(c, TestEvent{Type: "error", Error: errorMsg})
 	return fmt.Errorf("%s", errorMsg)

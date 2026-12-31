@@ -1006,6 +1006,12 @@ func (r *accountRepository) Delete(ctx context.Context, id int64) error {
 	if _, err := txClient.AccountGroup.Delete().Where(dbaccountgroup.AccountIDEQ(id)).Exec(ctx); err != nil {
 		return err
 	}
+	if _, err := txClient.ExecContext(ctx, "DELETE FROM oauth_auto_relogin WHERE account_id = $1", id); err != nil {
+		return err
+	}
+	if _, err := txClient.ExecContext(ctx, "DELETE FROM inference_exits WHERE account_id = $1", id); err != nil {
+		return err
+	}
 	if _, err := txClient.ExecContext(ctx, "DELETE FROM scheduled_test_plans WHERE account_id = $1", id); err != nil {
 		return err
 	}
@@ -2863,10 +2869,12 @@ func (r *accountRepository) SetSchedulable(ctx context.Context, id int64, schedu
 	if scoped := r.accountTransactionScope(ctx); scoped != r {
 		return scoped.SetSchedulable(ctx, id, schedulable)
 	}
-	_, err := r.client.Account.Update().
-		Where(dbaccount.IDEQ(id)).
-		SetSchedulable(schedulable).
-		Save(ctx)
+	_, err := r.sql.ExecContext(ctx, `WITH updated AS (
+ UPDATE accounts SET schedulable=$2,updated_at=now() WHERE id=$1 AND deleted_at IS NULL RETURNING id
+ ), recovery AS (
+ UPDATE oauth_auto_relogin SET restore_schedulable=$2 WHERE account_id IN (SELECT id FROM updated)
+ ) UPDATE scheduling_control_accounts SET original=jsonb_set(original,'{schedulable}',to_jsonb($2::boolean)),applied=jsonb_set(applied,'{schedulable}',to_jsonb($2::boolean)),generation=nextval('scheduling_control_generation_seq'),probe_until=NULL,updated_at=now()
+ WHERE account_id IN (SELECT id FROM updated) AND NOT group_scoped`, id, schedulable)
 	if err != nil {
 		return err
 	}
@@ -3486,6 +3494,15 @@ func (r *accountRepository) BulkUpdate(ctx context.Context, ids []int64, updates
 	rows, err := result.RowsAffected()
 	if err != nil {
 		return 0, err
+	}
+	if updates.Schedulable != nil {
+		if _, err := exec.ExecContext(ctx, `UPDATE oauth_auto_relogin SET restore_schedulable=$2 WHERE account_id=ANY($1)`, pq.Array(ids), *updates.Schedulable); err != nil {
+			return 0, err
+		}
+		if _, err := exec.ExecContext(ctx, `UPDATE scheduling_control_accounts SET original=jsonb_set(original,'{schedulable}',to_jsonb($2::boolean)),applied=jsonb_set(applied,'{schedulable}',to_jsonb($2::boolean)),generation=nextval('scheduling_control_generation_seq'),probe_until=NULL,updated_at=now() WHERE account_id=ANY($1) AND NOT group_scoped`, pq.Array(ids), *updates.Schedulable); err != nil {
+			return 0, err
+		}
+
 	}
 	if updates.ProbeEnabled != nil {
 		expectedRows := int64(0)

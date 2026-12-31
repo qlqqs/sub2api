@@ -478,7 +478,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, computed } from 'vue'
+import { ref, watch, computed, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
   Chart as ChartJS,
@@ -689,31 +689,29 @@ const lineChartOptions = computed(() => ({
   }
 }))
 
-// Load stats when modal opens
-watch(
-  () => props.show,
-  async (newVal) => {
-    if (newVal && props.account) {
-      await loadStats()
-    } else {
-      stats.value = null
-    }
-  }
-)
-
-const loadStats = async () => {
+// A late response from another account must not populate this modal.
+let statsRequest = 0
+async function loadStats() {
   if (!props.account) return
-
+  const request = ++statsRequest
+  const accountID = props.account.id
   loading.value = true
   try {
-    stats.value = await adminAPI.accounts.getStats(props.account.id, 30)
+    const result = await adminAPI.accounts.getStats(accountID, 30)
+    if (request === statsRequest) stats.value = result
   } catch (error) {
+    if (request !== statsRequest) return
     console.error('Failed to load account stats:', error)
     stats.value = null
-  } finally {
-    loading.value = false
-  }
+  } finally { if (request === statsRequest) loading.value = false }
 }
+watch(() => [props.show, props.account?.id] as const, ([show]) => {
+  ++statsRequest
+  stats.value = null
+  loading.value = false
+  if (show && props.account) void loadStats()
+}, { immediate: true, flush: 'sync' })
+onBeforeUnmount(() => { ++statsRequest })
 
 const handleClose = () => {
   emit('close')

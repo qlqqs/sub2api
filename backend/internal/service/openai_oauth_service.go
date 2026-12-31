@@ -446,3 +446,16 @@ func (s *OpenAIOAuthService) Stop() {
 func normalizeOpenAIOAuthPlatform(platform string) string {
 	return openai.OAuthPlatformOpenAI
 }
+
+// DiscardImportSession removes transient verifier material after an import ends.
+func (s *OpenAIOAuthService) DiscardImportSession(id string) { s.sessionStore.Delete(id) }
+
+// ImportSessionProxyURL exposes the fixed proxy snapshot only to the native
+// import runner. It is never included in HTTP responses or task results.
+func (s *OpenAIOAuthService) ImportSessionProxyURL(id string) (string, bool) {
+	session, ok := s.sessionStore.Get(id)
+	if !ok {
+		return "", false
+	}
+	return session.ProxyURL, true
+}

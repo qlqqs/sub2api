@@ -14,6 +14,9 @@
         :placeholder="placeholderText"
         :readonly="readonly"
         :rows="rows"
+        :autocomplete="autocomplete"
+        :autocapitalize="autocapitalize"
+        :spellcheck="spellcheck"
         :class="[
           'input w-full min-h-[80px] transition-all duration-200 resize-y',
           error ? 'input-error ring-2 ring-red-500/20' : '',
@@ -49,6 +52,9 @@ interface Props {
   hint?: string
   id?: string
   rows?: number | string
+  autocomplete?: string
+  autocapitalize?: string
+  spellcheck?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {

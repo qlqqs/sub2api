@@ -118,6 +118,16 @@ func (s *OpenAIGatewayService) ProxyResponsesWebSocketFromClient(
 	wsDecision := s.getOpenAIWSProtocolResolver().Resolve(account)
 	forceHTTPBridge := account.Platform == PlatformGrok ||
 		(s.pluginManager != nil && s.pluginManager.ShouldRouteOpenAIOAuth(account))
+	if !forceHTTPBridge && supportsInferenceExit(account) && s.proxyGroups != nil {
+		assigned, err := s.proxyGroups.store.Assigned(ctx, account.ID)
+		if err != nil {
+			writeCtx, cancel := newOpenAIWSDownstreamWriteContext(ctx, hooks, s.openAIWSWriteTimeout())
+			defer cancel()
+			writeInferenceExitWSError(c, func(frame []byte) error { return clientConn.Write(writeCtx, coderws.MessageText, frame) })
+			return ErrInferenceExitUnavailable
+		}
+		forceHTTPBridge = assigned
+	}
 	modeRouterV2Enabled := s != nil && s.cfg != nil && s.cfg.Gateway.OpenAIWS.ModeRouterV2Enabled
 	ingressMode := OpenAIWSIngressModeCtxPool
 	if modeRouterV2Enabled && !forceHTTPBridge {
@@ -819,6 +829,14 @@ func (s *OpenAIGatewayService) ProxyResponsesWebSocketFromClient(
 				all:      openAIWSReplayOutput{reserve: history.reserve},
 				reserve:  history.reserve,
 				disabled: !cacheTurn,
+			}
+			s.captureProxyInference(c, account, currentBridgePayload.rawForHash)
+			if c != nil && needsBridgeReplay && bridgeLastResponseID != "" {
+				i := proxyInferenceFrom(c)
+				if i.identity.Previous == "" {
+					i.identity.Previous = i.digest("response", bridgeLastResponseID)
+					i.identity.UnverifiedPrevious = i.identity.Previous == ""
+				}
 			}
 			result, bridgeErr := s.proxyOpenAIWSHTTPBridgeTurn(
 				ctx,
@@ -1683,6 +1701,11 @@ func (s *OpenAIGatewayService) ProxyResponsesWebSocketFromClient(
 		return true
 	}
 	for {
+		if turn > 1 {
+			if err := s.checkNativeWSTurn(ctx, account); err != nil {
+				return err
+			}
+		}
 		if turn > 1 && !skipBeforeTurn && hooks != nil && hooks.BeforeRequest != nil {
 			if err := hooks.BeforeRequest(turn, currentClientPayload, currentOriginalModel); err != nil {
 				return err

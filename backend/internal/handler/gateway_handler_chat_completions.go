@@ -495,6 +495,10 @@ func (h *GatewayHandler) ChatCompletions(c *gin.Context) {
 		if accountReleaseFunc != nil {
 			accountReleaseFunc()
 		}
+		if service.InferenceExitFailed(c, err) {
+			h.chatCompletionsStreamingAwareError(c, 503, "inference_exit_unavailable", "Inference proxy unavailable", streamStarted || c.Writer.Written())
+			return
+		}
 		if delegated {
 			h.recordDelegatedCyberPolicyIfMarked(c, apiKey, account, subscription, reqModel, err != nil && delegatedResult == nil, err, body, clientRequestedUsageFields(c, billingChannelMapping, reqModel, ""))
 		} else if service.GetOpsCyberPolicy(c) != nil {

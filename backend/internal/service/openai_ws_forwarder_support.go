@@ -585,6 +585,9 @@ func (s *OpenAIGatewayService) resolveAccountByPreviousResponseIDForCapability(
 		dropTransient()
 		return 0, nil, "", nil
 	}
+	if s.schedulingControl.groupCandidate(groupID, account) == nil {
+		return 0, nil, "", nil
+	}
 	if s.cfg.SimpleModeGroupIsolationEnabled() && !account.matchesSchedulingGroup(groupID) {
 		_ = store.DeleteResponseAccount(ctx, derefGroupID(groupID), responseID)
 		return 0, nil, "", nil
@@ -683,6 +686,10 @@ func (s *OpenAIGatewayService) resolveAccountByPreviousResponseIDForCapability(
 	}
 	if requireCompact && openAICompactSupportTier(account) == 0 {
 		_ = store.DeleteResponseAccount(ctx, derefGroupID(groupID), responseID)
+		return 0, nil, "", nil
+	}
+	account = s.schedulingControl.groupCandidate(groupID, account)
+	if account == nil {
 		return 0, nil, "", nil
 	}
 	return accountID, account, responseID, store

@@ -1121,6 +1121,7 @@ func (h *OpenAIGatewayHandler) Responses(c *gin.Context) {
 			}
 			return h.gatewayService.Forward(forwardCtx, c, account, attemptBody)
 		}()
+
 		if videoSlotErr != nil {
 			h.handleStreamingAwareError(c, http.StatusServiceUnavailable, "server_error", videoSlotErr.Error(), streamStarted)
 			return
@@ -1198,6 +1199,13 @@ func (h *OpenAIGatewayHandler) Responses(c *gin.Context) {
 					).Error("openai.record_usage_failed", zap.Error(err))
 				}
 			})
+		}
+		if service.InferenceExitFailed(c, err) {
+			h.handleStreamingAwareErrorWithCode(c, http.StatusServiceUnavailable, "inference_exit_unavailable", "inference_exit_unavailable", "Inference proxy unavailable", streamStarted || c.Writer.Written(), false)
+			if result != nil {
+				submitResponsesUsage(result)
+			}
+			return
 		}
 		if err != nil {
 			if result != nil && result.ClientDisconnect {
@@ -1874,6 +1882,7 @@ func (h *OpenAIGatewayHandler) Messages(c *gin.Context) {
 			forwardCtx = compositePoolReasoningEffortContext(forwardCtx, c, apiKey, account, body, true)
 			return h.gatewayService.ForwardAsAnthropic(forwardCtx, c, account, forwardBody, promptCacheKey, defaultMappedModel)
 		}()
+
 		var cyberBlockBodyMsg []byte
 		if service.GetOpsCyberPolicy(c) != nil {
 			cyberBlockBodyMsg = body
@@ -1947,6 +1956,13 @@ func (h *OpenAIGatewayHandler) Messages(c *gin.Context) {
 					).Error("openai_messages.record_usage_failed", zap.Error(err))
 				}
 			})
+		}
+		if service.InferenceExitFailed(c, err) {
+			h.anthropicStreamingAwareError(c, 503, "inference_exit_unavailable", "Inference proxy unavailable", streamStarted || c.Writer.Written())
+			if result != nil {
+				submitMessagesUsage(result)
+			}
+			return
 		}
 		if err != nil {
 			if result != nil && result.ImageCount > 0 {
@@ -4065,6 +4081,11 @@ func (h *OpenAIGatewayHandler) ResponsesWebSocket(c *gin.Context) {
 			err := h.gatewayService.ProxyResponsesWebSocketFromClient(wsAttemptCtx, c, wsConn, account, token, wsFirstMessage, hooks)
 			if err == nil {
 				reqLog.Info("openai.websocket_ingress_closed", zap.Int64("account_id", account.ID))
+				return
+			}
+			if service.InferenceExitFailed(c, err) {
+				// Close without retrying a failed bridge or reusing a stale native connection.
+				closeOpenAIClientWS(wsConn, coderws.StatusTryAgainLater, service.ErrInferenceExitUnavailable.Error())
 				return
 			}
 			if service.IsOpenAIWSSessionPreemptedError(err) {

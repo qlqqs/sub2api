@@ -220,6 +220,8 @@ func (s *OpenAIGatewayService) CreateLiveCall(
 		}
 		record := &LiveCallRecord{
 			CallID:                created.CallID,
+			ProxyNodeID:           created.proxyNodeID,
+			ProxyAssignment:       created.proxyAssignment,
 			CallHash:              hashLiveCallID(created.CallID),
 			AccountID:             account.ID,
 			APIKeyID:              identity.APIKeyID,
@@ -252,6 +254,9 @@ func (s *OpenAIGatewayService) CreateLiveCall(
 }
 
 func (s *OpenAIGatewayService) shouldFailoverLiveCreateError(account *Account, err error) bool {
+	if errors.Is(err, ErrInferenceExitUnavailable) {
+		return false
+	}
 	var upstreamErr *UpstreamFailoverError
 	if !errors.As(err, &upstreamErr) {
 		// 凭证读取和网络传输错误都可能只影响当前账号或代理。
@@ -310,7 +315,8 @@ func (s *OpenAIGatewayService) createUpstreamLiveCall(
 	upstreamReq.Header.Set(liveAttestationHeader, attestation)
 	applyLiveUpstreamIdentityHeaders(upstreamReq.Header)
 
-	resp, err := s.doOpenAIUpstream(upstreamReq, resolveAccountProxyURL(account), account)
+	inference := &proxyInference{}
+	resp, err := s.forwardInference(nil, inference, upstreamReq, resolveAccountProxyURL(account), account)
 	if err != nil {
 		logLiveCreateStageFailure(ctx, account.ID, "upstream_transport", err)
 		return nil, err
@@ -335,11 +341,16 @@ func (s *OpenAIGatewayService) createUpstreamLiveCall(
 	if err != nil {
 		return nil, err
 	}
-	return &LiveCallCreated{
+	created := &LiveCallCreated{
 		SDP:      responseBody,
 		CallID:   callID,
 		Location: resp.Header.Get("Location"),
-	}, nil
+	}
+	if inference.lease != nil {
+		created.proxyNodeID = inference.lease.Node.ID
+		created.proxyAssignment = inference.lease.Assignment
+	}
+	return created, nil
 }
 
 func logLiveCreateStageFailure(ctx context.Context, accountID int64, stage string, err error) {
@@ -444,6 +455,20 @@ func (s *OpenAIGatewayService) liveSidebandHeaders(
 	return headers, nil
 }
 
+func (s *OpenAIGatewayService) liveSidebandProxy(ctx context.Context, record *LiveCallRecord, account *Account) (string, error) {
+	if record.ProxyNodeID == 0 && record.ProxyAssignment == "" {
+		return resolveAccountProxyURL(account), nil
+	}
+	if s.proxyGroups == nil || record.ProxyNodeID <= 0 || record.ProxyAssignment == "" {
+		return "", ErrInferenceExitUnavailable
+	}
+	node, err := s.proxyGroups.store.AssignedNode(ctx, account.ID, record.ProxyAssignment, record.ProxyNodeID)
+	if err != nil || node == nil || node.ID != record.ProxyNodeID || !node.Enabled {
+		return "", ErrInferenceExitUnavailable
+	}
+	return s.proxyGroups.nodeURL(*node)
+}
+
 func (s *OpenAIGatewayService) dialLiveSideband(ctx context.Context, record *LiveCallRecord) (liveFrameConn, error) {
 	account, err := s.accountRepo.GetByID(ctx, record.AccountID)
 	if err != nil {
@@ -457,8 +482,18 @@ func (s *OpenAIGatewayService) dialLiveSideband(ctx context.Context, record *Liv
 		return nil, err
 	}
 	target := strings.TrimRight(chatGPTLiveSidebandBaseURL, "/") + "/" + url.PathEscape(record.CallID)
-	conn, status, _, err := s.getOpenAIWSPassthroughDialer().Dial(ctx, target, headers, resolveAccountProxyURL(account))
+	address, err := s.liveSidebandProxy(ctx, record, account)
 	if err != nil {
+		return nil, err
+	}
+	if record.ProxyNodeID > 0 {
+		ctx = WithHTTPUpstreamRedirectsDisabled(ctx)
+	}
+	conn, status, _, err := s.getOpenAIWSPassthroughDialer().Dial(ctx, target, headers, address)
+	if err != nil {
+		if record.ProxyNodeID > 0 {
+			return nil, ErrInferenceExitUnavailable
+		}
 		return nil, fmt.Errorf("dial live sideband (status %d): %w", status, err)
 	}
 	raw, ok := conn.(liveFrameConn)

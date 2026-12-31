@@ -211,7 +211,7 @@
               </p>
             </div>
 
-            <div class="md:col-span-2">
+            <div v-if="!plugin.manifest.capabilities.some(capability => capability.id === 'openai.oauth.scheduling_control.v1')" class="md:col-span-2">
               <label
                 class="flex items-center justify-between gap-4 text-xs font-medium text-gray-600 dark:text-gray-300"
               >
@@ -292,7 +292,9 @@
         width="full"
         @close="closeConfiguration"
       >
+        <SchedulingControlConfig v-if="configPlugin?.plugin_key === 'pool.tier-scheduler'" :key="configPlugin.id" :plugin-id="configPlugin.id" :plugin-version="configPlugin.version" />
         <div
+          v-else
           class="relative min-h-[520px] overflow-hidden bg-gray-50 dark:bg-dark-900"
           :style="{ height: `${iframeHeight}px` }"
         >
@@ -343,6 +345,7 @@ import {
 import { useAppStore } from "@/stores";
 import AppLayout from "@/components/layout/AppLayout.vue";
 import BaseDialog from "@/components/common/BaseDialog.vue";
+import SchedulingControlConfig from "@/components/admin/plugin/SchedulingControlConfig.vue";
 import Icon from "@/components/icons/Icon.vue";
 import TotpStepUpDialog from "@/components/auth/TotpStepUpDialog.vue";
 import {
@@ -532,6 +535,7 @@ async function openConfiguration(plugin: PluginInstallation): Promise<void> {
   uiLoading.value = true;
   uiError.value = "";
   iframeHeight.value = 640;
+  if (plugin.plugin_key === "pool.tier-scheduler") { uiLoading.value = false; return; }
   try {
     const session = await adminAPI.plugins.createUISession(plugin.id);
     if (version !== uiSessionVersion) return;

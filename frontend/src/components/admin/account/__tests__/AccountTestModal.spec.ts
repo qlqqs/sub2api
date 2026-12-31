@@ -221,3 +221,37 @@ describe('AccountTestModal', () => {
     })
   })
 })
+
+it('keeps the latest account models when an earlier model request arrives late', async () => {
+ let finish!: (models: Array<{id:string;display_name:string}>)=>void
+ getAvailableModels.mockReturnValueOnce(new Promise(resolve=>{finish=resolve}))
+ const wrapper=mountModal()
+ await wrapper.setProps({show:true})
+ getAvailableModels.mockResolvedValue([{id:'current-model',display_name:'Current model'}])
+ await wrapper.setProps({account:{id:99,name:'Current account',platform:'gemini',type:'apikey',status:'active'}} as any)
+ await flushPromises()
+ finish([{id:'old-model',display_name:'Old model'}]);await flushPromises()
+ expect((wrapper.vm as any).selectedModelId).toBe('current-model')
+ expect((wrapper.vm as any).availableModels.map((m:{id:string})=>m.id)).toEqual(['current-model'])
+ wrapper.unmount()
+})
+
+it('ignores a cancelled test response after switching accounts', async () => {
+ getAvailableModels.mockResolvedValue([{id:'test-model',display_name:'Test model'}])
+ let finish!:(value:Response)=>void
+ const fetchMock=vi.fn().mockReturnValue(new Promise(resolve=>{finish=resolve}))
+ vi.stubGlobal('fetch',fetchMock)
+ const wrapper=mountModal()
+ await wrapper.setProps({show:true});await flushPromises()
+ const pending=(wrapper.vm as any).startTest()
+ await flushPromises()
+ const signal=fetchMock.mock.calls[0][1].signal as AbortSignal
+ await wrapper.setProps({account:{id:99,name:'Current account',platform:'gemini',type:'apikey',status:'active'}} as any)
+ await flushPromises()
+ expect(signal.aborted).toBe(true)
+ finish(createStreamResponse(['data: {"type":"content","text":"stale account output"}\n\n']))
+ await pending;await flushPromises()
+ expect((wrapper.vm as any).status).toBe('idle')
+ expect(wrapper.text()).not.toContain('stale account output')
+ wrapper.unmount();vi.unstubAllGlobals()
+})

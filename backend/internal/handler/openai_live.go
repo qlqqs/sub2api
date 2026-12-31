@@ -190,6 +190,8 @@ func liveCallIdentity(
 
 func (h *OpenAIGatewayHandler) writeLiveCreateError(c *gin.Context, err error) {
 	switch {
+	case errors.Is(err, service.ErrInferenceExitUnavailable):
+		h.errorResponse(c, http.StatusServiceUnavailable, "inference_exit_unavailable", "Inference proxy unavailable")
 	case errors.Is(err, service.ErrLiveConcurrencyFull):
 		h.errorResponse(c, http.StatusTooManyRequests, "rate_limit_error", "Live concurrency limit reached")
 	case errors.Is(err, service.ErrLiveUnavailable):
@@ -246,6 +248,10 @@ func (h *OpenAIGatewayHandler) LiveSideband(c *gin.Context) {
 	}
 	defer func() { _ = downstream.CloseNow() }()
 	if err := h.gatewayService.ProxyLiveSideband(c.Request.Context(), record, downstream); err != nil {
+		if errors.Is(err, service.ErrInferenceExitUnavailable) {
+			_ = downstream.Close(coderws.StatusTryAgainLater, service.ErrInferenceExitUnavailable.Error())
+			return
+		}
 		_ = downstream.Close(coderws.StatusInternalError, "live sideband closed")
 		return
 	}

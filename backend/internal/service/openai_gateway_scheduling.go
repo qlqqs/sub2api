@@ -1039,7 +1039,7 @@ func (s *OpenAIGatewayService) selectAccountForModelWithExclusionsStickyHit(ctx 
 		return nil, false, false, noAvailableOpenAISelectionError(requestedModel, compactBlocked, filterStats.summary(""))
 	}
 
-	hydrated, err := s.schedulerSnapshot.hydrateSelectedAccount(ctx, groupID, selected)
+	hydrated, err := s.schedulingControl.hydrateCandidate(ctx, s.schedulerSnapshot, groupID, selected)
 	if err != nil {
 		return nil, false, false, err
 	}
@@ -1745,7 +1745,7 @@ func (s *OpenAIGatewayService) listSchedulableAccountsSinglePlatform(ctx context
 		if platform == PlatformGrok {
 			accounts = s.filterGrokFreeQuotaAccountsForOpenAI(ctx, accounts)
 		}
-		return accounts, nil
+		return s.schedulingControl.groupCandidates(groupID, accounts), nil
 	}
 	var accounts []Account
 	var err error
@@ -1763,7 +1763,7 @@ func (s *OpenAIGatewayService) listSchedulableAccountsSinglePlatform(ctx context
 	if platform == PlatformGrok {
 		accounts = s.filterGrokFreeQuotaAccountsForOpenAI(ctx, accounts)
 	}
-	return accounts, nil
+	return s.schedulingControl.groupCandidates(groupID, accounts), nil
 }
 
 func (s *OpenAIGatewayService) tryAcquireAccountSlot(ctx context.Context, accountID int64, maxConcurrency int) (*AcquireResult, error) {
@@ -1864,7 +1864,7 @@ func (s *OpenAIGatewayService) recheckSelectedOpenAIAccountFromDBBeforeProfit(ct
 		if s.isOpenAIProxyStreamQuarantined(ctx, account) {
 			return nil
 		}
-		return account
+		return s.schedulingControl.groupCandidate(groupID, account)
 	}
 
 	latest, err := s.accountRepo.GetByID(ctx, account.ID)
@@ -1892,7 +1892,7 @@ func (s *OpenAIGatewayService) recheckSelectedOpenAIAccountFromDBBeforeProfit(ct
 	if s.isOpenAIProxyStreamQuarantined(ctx, latest) {
 		return nil
 	}
-	return latest
+	return s.schedulingControl.groupCandidate(groupID, latest)
 }
 
 func (s *OpenAIGatewayService) openAIAccountMatchesSchedulingGroup(account *Account, groupID *int64) bool {
@@ -1959,7 +1959,7 @@ func (s *OpenAIGatewayService) isOpenAIAccountBlockedBySchedulingThreshold(ctx c
 }
 
 func (s *OpenAIGatewayService) newSelectionResult(ctx context.Context, groupID *int64, account *Account, acquired bool, release func(), waitPlan *AccountWaitPlan) (*AccountSelectionResult, error) {
-	hydrated, err := s.schedulerSnapshot.hydrateSelectedAccount(ctx, groupID, account)
+	hydrated, err := s.schedulingControl.hydrateCandidate(ctx, s.schedulerSnapshot, groupID, account)
 	if err != nil {
 		return nil, err
 	}

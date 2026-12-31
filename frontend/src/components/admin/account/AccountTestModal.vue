@@ -365,7 +365,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch, nextTick } from 'vue'
+import { computed, ref, watch, nextTick, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseDialog from '@/components/common/BaseDialog.vue'
 import Select from '@/components/common/Select.vue'
@@ -409,6 +409,7 @@ const selectedModelId = ref('')
 const testPrompt = ref('')
 const loadingModels = ref(false)
 let abortController: AbortController | null = null
+let modelsRequest = 0
 const generatedImages = ref<PreviewMedia[]>([])
 const generatedAudios = ref<PreviewMedia[]>([])
 const generatedVideos = ref<PreviewMedia[]>([])
@@ -674,7 +675,7 @@ const testModeSummary = computed(() => {
 })
 
 const canStartTest = computed(() => {
-  if (status.value === 'connecting') return false
+  if (!props.show || loadingModels.value || status.value === 'connecting') return false
   if (isGrokAccount.value) {
     if (
       grokTestMode.value === 'search' ||
@@ -733,24 +734,6 @@ const pickDefaultModelForMode = () => {
   selectedModelId.value = opts[0].id
 }
 
-watch(
-  () => props.show,
-  async (newVal) => {
-    if (newVal && props.account) {
-      testPrompt.value = ''
-      testMode.value = 'default'
-      grokTestMode.value = 'text'
-      resetState()
-      await loadAvailableModels()
-      if (isGrokAccount.value) {
-        pickDefaultModelForMode()
-        applyDefaultPromptForMode()
-      }
-    } else {
-      abortStream()
-    }
-  }
-)
 
 watch(grokTestMode, () => {
   if (!isGrokAccount.value) return
@@ -763,16 +746,20 @@ watch(grokTestMode, () => {
 const loadAvailableModels = async () => {
   if (!props.account) return
 
+  const request = ++modelsRequest
+  const account = props.account
   loadingModels.value = true
+  availableModels.value = []
   selectedModelId.value = '' // Reset selection before loading
   try {
-    const models = await adminAPI.accounts.getAvailableModels(props.account.id)
-    availableModels.value = props.account.platform === 'gemini' || props.account.platform === 'antigravity'
+    const models = await adminAPI.accounts.getAvailableModels(account.id)
+    if (request !== modelsRequest) return
+    availableModels.value = account.platform === 'gemini' || account.platform === 'antigravity'
       ? sortTestModels(models)
       : models
     // Default selection by platform
     if (availableModels.value.length > 0) {
-      if (props.account.platform === 'gemini') {
+      if (account.platform === 'gemini') {
         selectedModelId.value = availableModels.value[0].id
       } else {
         // Try to select Sonnet as default, otherwise use first model
@@ -781,12 +768,13 @@ const loadAvailableModels = async () => {
       }
     }
   } catch (error) {
+    if (request !== modelsRequest) return
     console.error('Failed to load available models:', error)
     // Fallback to empty list
     availableModels.value = []
     selectedModelId.value = ''
   } finally {
-    loadingModels.value = false
+    if (request === modelsRequest) loadingModels.value = false
   }
 }
 
@@ -841,7 +829,9 @@ const startTest = async () => {
 
   abortStream()
 
-  abortController = new AbortController()
+  const stream = new AbortController()
+  abortController = stream
+  const currentStream = () => abortController === stream && !stream.signal.aborted
 
   try {
     const requestBody: {
@@ -889,9 +879,10 @@ const startTest = async () => {
         [ADMIN_UI_REQUEST_HEADER]: '1'
       },
       body: JSON.stringify(requestBody),
-      signal: abortController.signal
+      signal: stream.signal
     })
 
+    if (!currentStream()) return
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`)
     }
@@ -906,6 +897,7 @@ const startTest = async () => {
 
     while (true) {
       const { done, value } = await reader.read()
+      if (!currentStream()) { await reader.cancel(); return }
       if (done) break
 
       buffer += decoder.decode(value, { stream: true })
@@ -927,6 +919,7 @@ const startTest = async () => {
       }
     }
   } catch (error: unknown) {
+    if (!currentStream()) return
     if (error instanceof DOMException && error.name === 'AbortError') {
       status.value = 'idle'
       return
@@ -1051,6 +1044,20 @@ const copyOutput = () => {
   const text = outputLines.value.map((l) => l.text).join('\n')
   copyToClipboard(text, t('admin.accounts.outputCopied'))
 }
+watch(() => [props.show, props.account?.id] as const, async ([show]) => {
+  ++modelsRequest
+  abortStream()
+  availableModels.value = []; selectedModelId.value = ''; loadingModels.value = false
+  if (!show || !props.account) return
+  testPrompt.value = ''; testMode.value = 'default'; grokTestMode.value = 'text'
+  resetState()
+  const pending = loadAvailableModels()
+  const request = modelsRequest
+  await pending
+  if (modelsRequest !== request) return
+  if (isGrokAccount.value) { pickDefaultModelForMode(); applyDefaultPromptForMode() }
+}, { immediate: true, flush: 'sync' })
+onBeforeUnmount(() => { ++modelsRequest; abortStream(); clearMediaUploads() })
 </script>
 
 <style>

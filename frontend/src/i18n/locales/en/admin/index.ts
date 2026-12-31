@@ -1,3 +1,6 @@
+import pool from './pool'
+import schedulingControl from './schedulingControl'
+import oauthImport from './oauthImport'
 import overview from './overview'
 import channels from './channels'
 import accounts from './accounts'
@@ -7,8 +10,12 @@ import settings from './settings'
 import audit from './audit'
 import promptAudit from './promptAudit'
 import plugins from './plugins'
+import proxyGroups from './proxyGroups'
 
 export default {
+  ...pool,
+  ...schedulingControl,
+  ...oauthImport,
   ...overview,
   ...channels,
   ...accounts,
@@ -18,4 +25,5 @@ export default {
   ...audit,
   ...promptAudit,
   ...plugins,
+  ...proxyGroups,
 }

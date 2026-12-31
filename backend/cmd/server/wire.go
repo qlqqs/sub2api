@@ -36,6 +36,7 @@ type Application struct {
 	Server        *http.Server
 	PromptAudit   *securityaudit.PromptService
 	PluginManager *service.PluginManager
+	PoolMath      *service.PoolMathService
 	Lifecycle     *AppLifecycle
 	Cleanup       func()
 }
@@ -68,7 +69,7 @@ func initializeApplication(buildInfo handler.BuildInfo) (*Application, error) {
 		provideCleanupFromLifecycle,
 
 		// Application struct
-		wire.Struct(new(Application), "Server", "PromptAudit", "PluginManager", "Lifecycle", "Cleanup"),
+		wire.Struct(new(Application), "Server", "PromptAudit", "PluginManager", "PoolMath", "Lifecycle", "Cleanup"),
 	)
 	return nil, nil
 }
@@ -113,6 +114,8 @@ func provideCleanup(
 	authCacheInvalidationWorker *service.AuthCacheInvalidationWorker,
 	schedulerSnapshot *service.SchedulerSnapshotService,
 	tokenRefresh *service.TokenRefreshService,
+	autoRelogin *service.AutoReloginService,
+	poolMath *service.PoolMathService,
 	accountExpiry *service.AccountExpiryService,
 	cnProviderBalanceCheck *service.CNProviderBalanceCheckService,
 	codexVersionSync *service.OpenAICodexVersionSyncService,
@@ -167,6 +170,8 @@ func provideCleanup(
 		authCacheInvalidationWorker,
 		schedulerSnapshot,
 		tokenRefresh,
+		autoRelogin,
+		poolMath,
 		accountExpiry,
 		cnProviderBalanceCheck,
 		codexVersionSync,
@@ -223,6 +228,8 @@ func provideAppLifecycle(
 	authCacheInvalidationWorker *service.AuthCacheInvalidationWorker,
 	schedulerSnapshot *service.SchedulerSnapshotService,
 	tokenRefresh *service.TokenRefreshService,
+	autoRelogin *service.AutoReloginService,
+	poolMath *service.PoolMathService,
 	accountExpiry *service.AccountExpiryService,
 	cnProviderBalanceCheck *service.CNProviderBalanceCheckService,
 	codexVersionSync *service.OpenAICodexVersionSyncService,
@@ -287,6 +294,18 @@ func provideAppLifecycle(
 	// Background schedulers & queue consumers that should stop as soon as a
 	// retiring worker begins draining (guarded by bgStopOnce so they never run twice).
 	backgroundSteps := []cleanupStep{
+		{"PoolMathService", func() error {
+			if poolMath != nil {
+				poolMath.Stop()
+			}
+			return nil
+		}},
+		{"AutoReloginService", func() error {
+			if autoRelogin != nil {
+				autoRelogin.Stop()
+			}
+			return nil
+		}},
 		{"OpenAIQuotaAutoResetService", func() error {
 			if openAIAutoReset != nil {
 				openAIAutoReset.Stop()

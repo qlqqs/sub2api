@@ -33,6 +33,7 @@ func (s *OpenAIGatewayService) ForwardAsAnthropic(
 	promptCacheKey string,
 	defaultMappedModel string,
 ) (*OpenAIForwardResult, error) {
+	s.captureProxyInference(c, account, body)
 	if diagnosticRequestedReasoningEffortFromContext(ctx) == nil {
 		ctx = WithRawRequestedReasoningEffort(ctx, body)
 	}
@@ -476,7 +477,7 @@ func (s *OpenAIGatewayService) ForwardAsAnthropic(
 		if buildErr != nil {
 			return nil, buildErr
 		}
-		resp, err = s.doOpenAIUpstream(upstreamReq, proxyURL, account)
+		resp, err = s.doOpenAIInference(c, upstreamReq, proxyURL, account)
 		if err != nil {
 			if resp != nil && resp.Body != nil {
 				_ = resp.Body.Close()
@@ -1426,6 +1427,9 @@ func (s *OpenAIGatewayService) handleAnthropicStreamingResponse(
 		}
 	}
 	finishReadErr := func(err error) (*OpenAIForwardResult, error) {
+		if InferenceExitFailed(c, err) {
+			return resultWithUsage(), ErrInferenceExitUnavailable
+		}
 		handleScanErr(err)
 		if !clientOutputStarted && !clientDisconnected && isOpenAIUpstreamStreamReadFailure(err, c.Request.Context()) {
 			return nil, s.newOpenAIStreamReadFailoverError(c, account, resp.Header, requestID, err, upstreamModel)
@@ -1434,6 +1438,9 @@ func (s *OpenAIGatewayService) handleAnthropicStreamingResponse(
 		return resultWithUsage(), fmt.Errorf("stream usage incomplete: %w", err)
 	}
 	missingTerminalErr := func() (*OpenAIForwardResult, error) {
+		if hasInferenceExit(c) {
+			return resultWithUsage(), ErrInferenceExitUnavailable
+		}
 		if !clientOutputStarted && c.Request.Context().Err() != nil {
 			clientDisconnected = true
 		}
@@ -1579,6 +1586,9 @@ func (s *OpenAIGatewayService) handleAnthropicStreamingResponse(
 			}
 			if clientDisconnected {
 				return resultWithUsage(), fmt.Errorf("stream usage incomplete after timeout")
+			}
+			if hasInferenceExit(c) {
+				return resultWithUsage(), ErrInferenceExitUnavailable
 			}
 			logger.L().Warn("openai messages stream: data interval timeout",
 				zap.String("request_id", requestID),

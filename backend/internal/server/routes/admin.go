@@ -53,6 +53,7 @@ func RegisterAdminRoutes(
 
 		// OpenAI OAuth
 		registerOpenAIOAuthRoutes(admin, h)
+		registerOAuthImportRoutes(admin, h, stepUpAuth)
 
 		// Gemini OAuth
 		registerGeminiOAuthRoutes(admin, h)
@@ -107,6 +108,7 @@ func RegisterAdminRoutes(
 
 		// 本地进程插件管理
 		registerPluginRoutes(admin, h, stepUpAuth)
+		registerProxyGroupRoutes(admin, h, stepUpAuth)
 
 		// API Key 管理
 		registerAdminAPIKeyRoutes(admin, h)
@@ -364,6 +366,9 @@ func registerAccountRoutes(admin *gin.RouterGroup, h *handler.Handlers, stepUpAu
 	accounts := admin.Group("/accounts")
 	{
 		accounts.GET("", h.Admin.Account.List)
+		accounts.GET("/pool-settings", h.Admin.OpenAIOAuth.GetPoolSettings)
+		accounts.PUT("/pool-settings", gin.HandlerFunc(stepUpAuth), h.Admin.OpenAIOAuth.SavePoolSettings)
+		accounts.POST("/pool-math-history", h.Admin.OpenAIOAuth.PoolMathHistory)
 		accounts.GET("/upstream-billing-rates", h.Admin.Account.GetUpstreamBillingRates)
 		accounts.GET("/upstream-billing-probe/settings", h.Admin.Account.GetUpstreamBillingProbeSettings)
 		accounts.PUT("/upstream-billing-probe/settings", h.Admin.Account.UpdateUpstreamBillingProbeSettings)
@@ -770,6 +775,18 @@ func registerTLSFingerprintProfileRoutes(admin *gin.RouterGroup, h *handler.Hand
 	}
 }
 
+func registerProxyGroupRoutes(admin *gin.RouterGroup, h *handler.Handlers, stepUpAuth middleware.StepUpAuthMiddleware) {
+	admin.GET("/proxy-groups", h.Admin.ProxyGroups.ListProxyGroups)
+	admin.PUT("/proxy-groups", gin.HandlerFunc(stepUpAuth), h.Admin.ProxyGroups.SaveProxyGroup)
+	admin.DELETE("/proxy-groups/:group", gin.HandlerFunc(stepUpAuth), h.Admin.ProxyGroups.DeleteProxyGroup)
+	admin.PUT("/proxy-groups/:group/nodes", gin.HandlerFunc(stepUpAuth), h.Admin.ProxyGroups.SaveProxyNodes)
+	admin.DELETE("/proxy-groups/:group/nodes/:node", gin.HandlerFunc(stepUpAuth), h.Admin.ProxyGroups.RemoveProxyNode)
+	admin.POST("/proxy-groups/:group/nodes/:node/reset", gin.HandlerFunc(stepUpAuth), h.Admin.ProxyGroups.RemoveProxyNode)
+	admin.POST("/proxy-groups/:group/nodes/:node/test", gin.HandlerFunc(stepUpAuth), h.Admin.ProxyGroups.TestProxyNode)
+	admin.POST("/inference-exits/query", h.Admin.ProxyGroups.InferenceExits)
+	admin.PUT("/inference-exits", gin.HandlerFunc(stepUpAuth), h.Admin.ProxyGroups.InferenceExits)
+}
+
 func registerPluginRoutes(admin *gin.RouterGroup, h *handler.Handlers, stepUpAuth middleware.StepUpAuthMiddleware) {
 	plugins := admin.Group("/plugins")
 	{
@@ -779,6 +796,7 @@ func registerPluginRoutes(admin *gin.RouterGroup, h *handler.Handlers, stepUpAut
 		plugins.POST("/:id/enable", gin.HandlerFunc(stepUpAuth), h.Admin.Plugin.Enable)
 		plugins.POST("/:id/disable", gin.HandlerFunc(stepUpAuth), h.Admin.Plugin.Disable)
 		plugins.DELETE("/:id", gin.HandlerFunc(stepUpAuth), h.Admin.Plugin.Delete)
+		plugins.GET("/:id/scheduling-directory", h.Admin.Plugin.SchedulingDirectory)
 		plugins.GET("/:id/config", h.Admin.Plugin.GetConfig)
 		plugins.GET("/:id/status", h.Admin.Plugin.Status)
 		plugins.PUT("/:id/config", gin.HandlerFunc(stepUpAuth), h.Admin.Plugin.SaveConfig)
@@ -908,4 +926,14 @@ func channelMonitorModeV2Guard(settingService *service.SettingService) gin.Handl
 		}
 		c.Next()
 	}
+}
+
+func registerOAuthImportRoutes(admin *gin.RouterGroup, h *handler.Handlers, stepUp middleware.StepUpAuthMiddleware) {
+	admin.GET("/openai/accounts/:id/auto-relogin", h.Admin.OpenAIOAuth.GetAutoRelogin)
+	admin.PUT("/openai/accounts/:id/auto-relogin", gin.HandlerFunc(stepUp), h.Admin.OpenAIOAuth.SaveAutoRelogin)
+	admin.GET("/openai/import-jobs/capability", h.Admin.OpenAIOAuth.ImportCapability)
+	admin.POST("/openai/import-jobs", gin.HandlerFunc(stepUp), h.Admin.OpenAIOAuth.StartImport)
+	admin.GET("/openai/import-jobs/:job", h.Admin.OpenAIOAuth.GetImport)
+	admin.DELETE("/openai/import-jobs/:job", gin.HandlerFunc(stepUp), h.Admin.OpenAIOAuth.CancelImport)
+	admin.POST("/openai/import-jobs/:job/reconcile", gin.HandlerFunc(stepUp), h.Admin.OpenAIOAuth.ReconcileImport)
 }

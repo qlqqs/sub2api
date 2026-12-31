@@ -1,0 +1,13 @@
+# Build the application image first, then add the native OAuth browser worker.
+ARG BASE_IMAGE=sub2api:local
+FROM ${BASE_IMAGE}
+USER root
+RUN apk add --no-cache nodejs npm chromium xvfb xauth
+WORKDIR /app/oauth-import
+COPY tools/oauth-import/package.json tools/oauth-import/package-lock.json ./
+RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
+COPY tools/oauth-import/worker.mjs tools/oauth-import/workspace.mjs tools/oauth-import/headed-browser.mjs ./
+COPY tools/oauth-import/vendor ./vendor
+ENV OAUTH_IMPORT_WORKER=/app/oauth-import/worker.mjs \
+    PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium-browser
+WORKDIR /app

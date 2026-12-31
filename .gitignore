@@ -145,6 +145,7 @@ docs/*
 !docs/BATCH_IMAGE_MVP.md
 !docs/COMPOSITE_GROUPS.md
 !docs/PLUGIN_DEVELOPMENT.md
+!docs/PROXY_GROUPS.md
 !docs/channel-monitor-v2-safe-defaults.md
 !docs/codex-credits.md
 !docs/legal/
@@ -152,6 +153,8 @@ docs/*
 !docs/screenshots/
 docs/screenshots/*
 !docs/screenshots/mobile-account-actions-menu.png
+!docs/screenshots/proxy-groups.png
+!docs/screenshots/proxy-groups-mobile.png
 !docs/screenshots/codex-referral-dialog.png
 !docs/screenshots/codex-referral-success.png
 .serena/
@@ -166,3 +169,9 @@ issues/
 .vite/
 # 本地闭源插件开发目录及构建产物不进入 Sub2API 仓库
 /plugins/
+
+# Auth bridge workspace parser and its required license.
+!docs/AUTH_BRIDGE_INTEGRATION.md
+!tools/oauth-import/vendor/
+!tools/oauth-import/vendor/gpt-auth-bridge/
+!tools/oauth-import/vendor/gpt-auth-bridge/**

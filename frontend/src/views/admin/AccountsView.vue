@@ -17,6 +17,8 @@
             @create="showCreate = true"
           >
             <template #after>
+              <button class="btn btn-secondary" @click="showPoolSettings = true">{{ t('admin.pool.title') }}</button>
+              <button class="btn btn-secondary" @click="showOAuthImport = true">{{ t('admin.oauthImport.title') }}</button>
               <!-- Auto Refresh Dropdown -->
               <div class="relative" ref="autoRefreshDropdownRef">
                 <button
@@ -176,6 +178,7 @@
       </template>
       <template #table>
         <AccountBulkActionsBar
+          @inference-exit="exitIds = [...selIds]"
           :selected-ids="selIds"
           :total-results="pagination.total"
           :selecting-all="selectingAllResults"
@@ -195,6 +198,8 @@
         <DataTable
           ref="dataTableRef"
           :columns="cols"
+          :footer-column-keys="poolColumns"
+          :show-row-footer="supportsPoolMath"
           :data="accounts"
           :loading="loading && accounts.length === 0"
           row-key="id"
@@ -207,6 +212,10 @@
           :overscan="5"
           :virtualize-threshold="50"
         >
+          <template #column-footer="{ row }">
+            <PoolMathBar :name="row.name" :records="mathHistory[row.parent_account_id || row.id]"
+              :now="mathNow" :poll-minutes="mathPollMinutes" :error="!!historyError" @open="mathDetail = row" />
+          </template>
           <template #header-select>
             <input
               type="checkbox"
@@ -449,6 +458,14 @@
           </template>
           <template #cell-actions="{ row }">
             <div class="flex items-center gap-1">
+              <button
+                v-if="row.platform === 'openai' && row.type === 'oauth'"
+                class="flex flex-col items-center gap-0.5 whitespace-nowrap rounded-lg p-1.5 text-gray-500 hover:bg-gray-100 hover:text-primary-600 dark:hover:bg-dark-700"
+                @click="exitIds = [row.id]"
+              >
+                <Icon name="globe" size="sm" />
+                <span class="text-xs">{{ t('admin.proxyGroups.exit') }}</span>
+              </button>
               <button @click="handleEdit(row)" class="flex flex-col items-center gap-0.5 rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-gray-100 hover:text-primary-600 dark:hover:bg-dark-700 dark:hover:text-primary-400">
                 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" /></svg>
                 <span class="text-xs">{{ t('common.edit') }}</span>
@@ -469,13 +486,18 @@
       <template #pagination><Pagination v-if="pagination.total > 0" :page="pagination.page" :total="pagination.total" :page-size="pagination.page_size" @update:page="handlePageChange" @update:pageSize="handlePageSizeChange" /></template>
     </TablePageLayout>
     <CreateAccountModal :show="showCreate" :proxies="proxies" :groups="groups" @close="showCreate = false" @created="handleAccountsCreated" />
+    <InferenceExitDialog v-if="exitIds.length" :ids="exitIds" @close="exitIds = []" />
     <EditAccountModal :show="showEdit" :account="edAcc" :proxies="proxies" :groups="groups" @close="showEdit = false" @updated="handleAccountUpdated" />
     <ReAuthAccountModal :show="showReAuth" :account="reAuthAcc" @close="closeReAuthModal" @reauthorized="handleAccountUpdated" />
     <AccountTestModal :show="showTest" :account="testingAcc" @close="closeTestModal" />
     <AccountStatsModal :show="showStats" :account="statsAcc" @close="closeStatsModal" />
     <ScheduledTestsPanel :show="showSchedulePanel" :account-id="scheduleAcc?.id ?? null" :model-options="scheduleModelOptions" @close="closeSchedulePanel" />
-    <AccountActionMenu :show="menu.show" :account="menu.acc" :anchor-rect="menu.anchorRect" @close="menu.show = false" @test="handleTest" @stats="handleViewStats" @schedule="handleSchedule" @duplicate="handleDuplicateAccount" @reauth="handleReAuth" @refresh-token="handleRefresh" @recover-state="handleRecoverState" @reset-quota="handleResetQuota" @set-privacy="handleSetPrivacy" @create-spark-shadow="handleCreateSparkShadow" />
+    <AccountActionMenu :show="menu.show" :account="menu.acc" :anchor-rect="menu.anchorRect" @close="menu.show = false" @test="handleTest" @stats="handleViewStats" @schedule="handleSchedule" @duplicate="handleDuplicateAccount" @reauth="handleReAuth" @auto-relogin="autoReloginAccount = $event" @refresh-token="handleRefresh" @recover-state="handleRecoverState" @reset-quota="handleResetQuota" @set-privacy="handleSetPrivacy" @create-spark-shadow="handleCreateSparkShadow" />
     <SyncFromCrsModal :show="showSync" @close="showSync = false" @synced="reload" />
+    <PoolSettingsDialog v-if="showPoolSettings" @close="closePoolSettings" />
+    <PoolMathDetail v-if="mathDetail" :key="mathDetail.id" :name="mathDetail.name" :id="mathDetail.id" @close="mathDetail = null" />
+    <AutoReloginDialog v-if="autoReloginAccount" :account="autoReloginAccount" @close="autoReloginAccount = null" />
+    <OAuthImportDialog v-if="showOAuthImport" :proxies="proxies" :groups="groups" @close="showOAuthImport = false" @imported="handleAccountsCreated" />
     <ImportDataModal :show="showImportData" @close="showImportData = false" @imported="handleDataImported" />
     <BulkEditAccountModal
       :show="showBulkEdit"
@@ -525,8 +547,15 @@ import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
 import { CreateAccountModal, EditAccountModal, BulkEditAccountModal, SyncFromCrsModal, TempUnschedStatusModal } from '@/components/account'
 import AccountTableActions from '@/components/admin/account/AccountTableActions.vue'
 import AccountTableFilters from '@/components/admin/account/AccountTableFilters.vue'
+import InferenceExitDialog from '@/components/admin/account/InferenceExitDialog.vue'
 import AccountBulkActionsBar from '@/components/admin/account/AccountBulkActionsBar.vue'
 import AccountActionMenu from '@/components/admin/account/AccountActionMenu.vue'
+import { usePoolMathHistory, supportsPoolMath } from '@/composables/usePoolMathHistory'
+import PoolSettingsDialog from '@/components/admin/account/PoolSettingsDialog.vue'
+import PoolMathBar from '@/components/admin/account/PoolMathBar.vue'
+import PoolMathDetail from '@/components/admin/account/PoolMathDetail.vue'
+import AutoReloginDialog from '@/components/admin/account/AutoReloginDialog.vue'
+import OAuthImportDialog from '@/components/admin/account/OAuthImportDialog.vue'
 import ImportDataModal from '@/components/admin/account/ImportDataModal.vue'
 import ReAuthAccountModal from '@/components/admin/account/ReAuthAccountModal.vue'
 import AccountTestModal from '@/components/admin/account/AccountTestModal.vue'
@@ -556,6 +585,7 @@ import type { Account, AccountListItem, AccountPlatform, AccountSchedulerGroupSc
 
 const { t } = useI18n()
 const appStore = useAppStore()
+const exitIds = ref<number[]>([])
 const authStore = useAuthStore()
 
 const proxies = ref<AccountProxy[]>([])
@@ -611,6 +641,11 @@ const showCreate = ref(false)
 const showEdit = ref(false)
 const showSync = ref(false)
 const showImportData = ref(false)
+const showOAuthImport = ref(false)
+const poolColumns = ['capacity', 'status', 'schedulable']
+const showPoolSettings = ref(false)
+const mathDetail = ref<AccountListItem | null>(null)
+const autoReloginAccount = ref<Account | null>(null)
 const showExportDataDialog = ref(false)
 const includeProxyOnExport = ref(true)
 const showBulkEdit = ref(false)
@@ -643,7 +678,7 @@ const loadProxies = async (): Promise<void> => {
     console.error('Failed to load proxies:', error)
   }
 }
-watch([showCreate, showEdit, showBulkEdit], (open: boolean[], wasOpen: boolean[] | undefined) => {
+watch([showCreate, showEdit, showBulkEdit, showOAuthImport], (open: boolean[], wasOpen: boolean[] | undefined) => {
   if (open.some((isOpen: boolean, i: number) => isOpen && !wasOpen?.[i])) void loadProxies()
 })
 // Batch creation can partially succeed and keep the dialog open for the
@@ -1206,6 +1241,11 @@ const {
   getId: (account) => account.id
 })
 
+const { history: mathHistory, error: historyError, now: mathNow, pollMinutes: mathPollMinutes, refresh: refreshMathHistory } = usePoolMathHistory(accounts, () => t('common.unknownError'))
+function closePoolSettings() {
+  showPoolSettings.value = false
+  void refreshMathHistory()
+}
 const selectingAllResults = ref(false)
 const selectedAllResultIDs = ref<Set<number> | null>(null)
 const selectionRequestVersion = ref(0)
@@ -1467,6 +1507,10 @@ const isAnyModalOpen = computed(() => {
     showEdit.value ||
     showSync.value ||
     showImportData.value ||
+    showOAuthImport.value ||
+    !!autoReloginAccount.value ||
+    showPoolSettings.value ||
+    !!mathDetail.value ||
     showExportDataDialog.value ||
     showBulkEdit.value ||
     showTempUnsched.value ||

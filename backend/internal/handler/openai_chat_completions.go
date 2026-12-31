@@ -345,6 +345,7 @@ func (h *OpenAIGatewayHandler) ChatCompletions(c *gin.Context) {
 			forwardCtx = compositePoolReasoningEffortContext(forwardCtx, c, apiKey, account, body, false)
 			return h.gatewayService.ForwardAsChatCompletions(forwardCtx, c, account, forwardBody, promptCacheKey, "")
 		}()
+
 		var cyberBlockBodyChat []byte
 		if service.GetOpsCyberPolicy(c) != nil {
 			cyberBlockBodyChat = body
@@ -416,6 +417,13 @@ func (h *OpenAIGatewayHandler) ChatCompletions(c *gin.Context) {
 					).Error("openai_chat_completions.record_usage_failed", zap.Error(err))
 				}
 			})
+		}
+		if service.InferenceExitFailed(c, err) {
+			h.handleStreamingAwareErrorWithCode(c, http.StatusServiceUnavailable, "inference_exit_unavailable", "inference_exit_unavailable", "Inference proxy unavailable", streamStarted || c.Writer.Written(), false)
+			if result != nil {
+				submitChatUsage(result)
+			}
+			return
 		}
 		if err != nil {
 			if result != nil && result.ImageCount > 0 {

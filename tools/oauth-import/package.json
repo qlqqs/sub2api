@@ -1,0 +1,7 @@
+{
+  "name": "sub2api-oauth-import",
+  "private": true,
+  "type": "module",
+  "scripts": {"test": "node --test *.test.mjs"},
+  "dependencies": {"playwright-core": "1.65.2"}
+}

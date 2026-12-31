@@ -8,6 +8,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"github.com/Wei-Shaw/sub2api/internal/oauthimport"
 	"log"
 	"net"
 	"net/http"
@@ -209,6 +210,9 @@ func runMainServer(rt *graceful.Runtime) {
 			log.Printf("Plugin manager started in degraded state: %v", err)
 		}
 	}
+	if app.PoolMath != nil {
+		app.PoolMath.Start()
+	}
 	if app.PromptAudit != nil {
 		if err := app.PromptAudit.Start(context.Background()); err != nil {
 			// Startup continues so unrelated APIs stay up. Fail-closed (unavailable)
@@ -289,6 +293,7 @@ func waitShutdownChan(rt *graceful.Runtime) <-chan graceful.ShutdownSignal {
 //     load balancers), closes the listener, and waits up to ShutdownTimeoutSeconds.
 func shutdownServer(server *http.Server, cfg config.ServerConfig, sig graceful.ShutdownSignal, onDrainStart func()) {
 	drain.Begin()
+	oauthimport.BeginDrain()
 	// Stop background schedulers/consumers asynchronously so slow in-flight
 	// background jobs never block server.Shutdown (HTTP/2 GOAWAY, listener close)
 	// or eat into the shutdown deadline; app.Cleanup joins the same sync.Once
@@ -325,6 +330,7 @@ func shutdownServer(server *http.Server, cfg config.ServerConfig, sig graceful.S
 				log.Printf("Shutdown timeout reached with %d WebSocket sessions still open", open)
 			}
 		}
+		oauthimport.WaitForJobs(ctx)
 		return
 	}
 
@@ -369,4 +375,5 @@ func shutdownServer(server *http.Server, cfg config.ServerConfig, sig graceful.S
 	if open := drain.WaitWebSocketSessions(ctx); open > 0 {
 		log.Printf("Retiring worker drain timeout reached with %d WebSocket sessions still open", open)
 	}
+	oauthimport.WaitForJobs(ctx)
 }

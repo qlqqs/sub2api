@@ -127,6 +127,16 @@ export async function remove(id: number): Promise<void> {
   await apiClient.delete(`/admin/plugins/${id}`)
 }
 
+export interface SchedulingDirectory {
+  groups: Array<{ id: number; name: string; account_ids: number[] }>
+  accounts: Array<{ id: number; name: string; parent_account_id?: number | null }>
+}
+
+export async function schedulingDirectory(id: number, signal?: AbortSignal): Promise<SchedulingDirectory> {
+  const { data } = await apiClient.get<SchedulingDirectory>(`/admin/plugins/${id}/scheduling-directory`, { signal })
+  return data
+}
+
 export async function getConfig(id: number): Promise<Record<string, unknown>> {
   const { data } = await apiClient.get<Record<string, unknown>>(`/admin/plugins/${id}/config`)
   return data
@@ -162,6 +172,7 @@ export default {
   disable,
   remove,
   getConfig,
+  schedulingDirectory,
   saveConfig,
   test,
   status,

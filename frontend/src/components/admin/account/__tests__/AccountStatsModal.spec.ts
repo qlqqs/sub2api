@@ -115,3 +115,16 @@ describe('AccountStatsModal upstream errors', () => {
     expect(wrapper.find('[data-testid="total-upstream-errors"]').exists()).toBe(false)
   })
 })
+
+it('keeps statistics for the current account when older requests resolve last', async () => {
+ let finish!: (value: AccountUsageStatsResponse) => void
+ getStats.mockReturnValueOnce(new Promise(resolve => { finish=resolve }))
+ const wrapper=await mountModal()
+ getStats.mockResolvedValue(makeStats(false))
+ await wrapper.setProps({account:{id:2,name:'new',status:'active'} as Account});await flushPromises()
+ finish(makeStats(true));await flushPromises()
+ const chart=JSON.parse(wrapper.get('.chart-data').text())
+ expect(chart.datasets.some((row: {label: string})=>row.label==='admin.accounts.stats.upstreamErrors')).toBe(false)
+ expect(getStats).toHaveBeenLastCalledWith(2,30)
+ wrapper.unmount()
+})

@@ -36,6 +36,7 @@ const {
   showWarning: vi.fn()
 }))
 
+vi.mock('@/api/admin/poolSettings', () => ({ poolSettings: { summaries: vi.fn(async () => ({ history: {}, poll_minutes: 2, server_time: new Date().toISOString() })) } }))
 vi.mock('@/api/admin', () => ({
   adminAPI: {
     accounts: {

@@ -17,6 +17,9 @@
         :id="id"
         ref="inputRef"
         :type="type"
+        :min="min"
+        :max="max"
+        :step="step"
         :value="modelValue"
         :disabled="disabled"
         :required="required"
@@ -61,6 +64,9 @@ import { computed, ref } from 'vue'
 interface Props {
   modelValue: string | number | null | undefined
   type?: string
+  min?: number | string
+  max?: number | string
+  step?: number | string
   label?: string
   placeholder?: string
   disabled?: boolean

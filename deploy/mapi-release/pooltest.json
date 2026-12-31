@@ -1,0 +1,17 @@
+{
+  "helper_image": "local/sub2api-pool:0.2.33-native-f816c84d3149",
+  "nginx": "openresty",
+  "state_dir": "/home/qlqq/workspace/work/pooltest-release",
+  "deployment_dir": "/home/qlqq/workspace/work/pooltest-deploy",
+  "initial_container": "sub2api-pooltest",
+  "initial_service": "app",
+  "project": "sub2api-pooltest",
+  "postgres": "sub2api-pooltest-postgres",
+  "domain": "pooltest.qlqqx.com",
+  "ports": [
+    14882,
+    14883
+  ],
+  "proxy_file": "/usr/local/openresty/nginx/conf/conf.d/pooltest.qlqqx.com.conf",
+  "image_prefix": "local/sub2api-pooltest"
+}

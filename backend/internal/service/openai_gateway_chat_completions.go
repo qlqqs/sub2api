@@ -98,6 +98,7 @@ func (s *OpenAIGatewayService) ForwardAsChatCompletions(
 	promptCacheKey string,
 	defaultMappedModel string,
 ) (*OpenAIForwardResult, error) {
+	s.captureProxyInference(c, account, body)
 	return s.forwardAsChatCompletions(ctx, c, account, body, promptCacheKey, defaultMappedModel, false)
 }
 
@@ -437,7 +438,7 @@ func (s *OpenAIGatewayService) forwardAsChatCompletions(
 			upstreamReq.Header.Set("session_id", generateSessionUUID(sessionKey))
 		}
 
-		attemptResp, doErr := s.doOpenAIUpstream(upstreamReq, proxyURL, account)
+		attemptResp, doErr := s.doOpenAIInference(c, upstreamReq, proxyURL, account)
 		if doErr != nil {
 			attemptCancel()
 			if attemptResp != nil && attemptResp.Body != nil {
@@ -916,6 +917,9 @@ func (s *OpenAIGatewayService) newOpenAICompatBufferedReadFailoverError(
 	err error,
 	upstreamModel string,
 ) error {
+	if InferenceExitFailed(c, err) {
+		return ErrInferenceExitUnavailable
+	}
 	var readErr *openAICompatBufferedReadError
 	if !errors.As(err, &readErr) || readErr == nil {
 		return err
@@ -1314,6 +1318,9 @@ func (s *OpenAIGatewayService) handleChatStreamingResponse(
 		}
 	}
 	finishReadErr := func(err error) (*OpenAIForwardResult, error) {
+		if InferenceExitFailed(c, err) {
+			return resultWithUsage(), ErrInferenceExitUnavailable
+		}
 		handleScanErr(err)
 		if clientDisconnected || errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
 			return resultWithUsage(), fmt.Errorf("stream usage incomplete: %w", err)
@@ -1330,6 +1337,9 @@ func (s *OpenAIGatewayService) handleChatStreamingResponse(
 		return resultWithUsage(), newOpenAIUpstreamStreamReadError(err)
 	}
 	missingTerminalErr := func() (*OpenAIForwardResult, error) {
+		if hasInferenceExit(c) {
+			return resultWithUsage(), ErrInferenceExitUnavailable
+		}
 		return resultWithUsage(), fmt.Errorf("stream usage incomplete: missing terminal event")
 	}
 	processFrame := func(frame openAICompatSSEFrame) bool {
@@ -1464,6 +1474,9 @@ func (s *OpenAIGatewayService) handleChatStreamingResponse(
 			}
 			if clientDisconnected {
 				return resultWithUsage(), fmt.Errorf("stream usage incomplete after timeout")
+			}
+			if hasInferenceExit(c) {
+				return resultWithUsage(), ErrInferenceExitUnavailable
 			}
 			logger.L().Warn("openai chat_completions stream: data interval timeout",
 				zap.String("request_id", requestID),

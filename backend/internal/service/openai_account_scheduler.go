@@ -1876,6 +1876,25 @@ func (s *defaultOpenAIAccountScheduler) isAccountRequestCompatibleReason(ctx con
 	if account == nil {
 		return false, "account_nil"
 	}
+	if s != nil && s.service != nil {
+		if patch, managed := s.service.schedulingControl.GroupPatch(req.GroupID, account.ID); managed {
+			if account.poolMathDegraded() {
+				return false, "math_degraded"
+			}
+			if !patch.Schedulable {
+				return false, "plugin_tier_unavailable"
+			}
+		}
+	}
+	return s.isAccountNativeRequestCompatibleReason(ctx, account, req)
+}
+
+// Recovery probes retain every native request gate while independently checking
+// the controller's own health result. Normal requests always use the tier gate.
+func (s *defaultOpenAIAccountScheduler) isAccountNativeRequestCompatibleReason(ctx context.Context, account *Account, req OpenAIAccountScheduleRequest) (bool, string) {
+	if account == nil {
+		return false, "account_nil"
+	}
 	if source, ok := CompositeRouteSourceFromContext(ctx); ok && source == CompositeRouteSourceAccount {
 		if publicModel, modelOK := RequestedPublicModelFromContext(ctx); modelOK && !CompositeAccountMeetsClaimTier(ctx, account, publicModel) {
 			return false, "account_model_not_owned"
@@ -2691,6 +2710,15 @@ func (s *OpenAIGatewayService) ReportOpenAIAccountScheduleResult(account *Accoun
 		}
 	}
 	accountID := account.ID
+	if !success && s != nil && s.pluginManager != nil && len(observedErr) > 0 {
+		var dialErr *openAIWSDialError
+		if errors.As(observedErr[0], &dialErr) {
+			s.pluginManager.control.Observe(accountID, dialErr.StatusCode, nil)
+		}
+	}
+	if success && s != nil && s.pluginManager != nil {
+		s.pluginManager.control.Observe(accountID, 200, firstTokenMs)
+	}
 	healthTripped := false
 	if s != nil && s.rateLimitService != nil {
 		if success {

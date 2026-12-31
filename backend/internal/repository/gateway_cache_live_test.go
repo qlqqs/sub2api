@@ -20,6 +20,8 @@ func TestGatewayCacheLiveCallIdentityAndController(t *testing.T) {
 	require.True(t, ok)
 	record := &service.LiveCallRecord{
 		CallID:                "call_secret",
+		ProxyNodeID:           42,
+		ProxyAssignment:       "test-assignment",
 		CallHash:              HashLiveCallID("call_secret"),
 		AccountID:             11,
 		APIKeyID:              22,
@@ -37,6 +39,8 @@ func TestGatewayCacheLiveCallIdentityAndController(t *testing.T) {
 	loaded, err := otherInstance.GetLiveCall(context.Background(), record.CallHash)
 	require.NoError(t, err)
 	require.Equal(t, record.CallID, loaded.CallID)
+	require.Equal(t, record.ProxyNodeID, loaded.ProxyNodeID)
+	require.Equal(t, record.ProxyAssignment, loaded.ProxyAssignment)
 	require.Equal(t, record.AccountID, loaded.AccountID)
 	require.Equal(t, record.AttestationCiphertext, loaded.AttestationCiphertext)
 

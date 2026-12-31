@@ -578,6 +578,8 @@ func (c *gatewayCache) SaveLiveCall(ctx context.Context, record *service.LiveCal
 	}
 	values := map[string]any{
 		"call_id":          record.CallID,
+		"proxy_node_id":    record.ProxyNodeID,
+		"proxy_assignment": record.ProxyAssignment,
 		"account_id":       record.AccountID,
 		"api_key_id":       record.APIKeyID,
 		"user_id":          record.UserID,
@@ -618,6 +620,8 @@ func (c *gatewayCache) GetLiveCall(ctx context.Context, callHash string) (*servi
 	expiresAt := time.UnixMilli(parseInt("expires_at"))
 	return &service.LiveCallRecord{
 		CallID:                values["call_id"],
+		ProxyNodeID:           parseInt("proxy_node_id"),
+		ProxyAssignment:       values["proxy_assignment"],
 		CallHash:              callHash,
 		AccountID:             parseInt("account_id"),
 		APIKeyID:              parseInt("api_key_id"),

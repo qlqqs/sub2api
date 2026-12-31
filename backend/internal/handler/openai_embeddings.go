@@ -215,6 +215,10 @@ func (h *OpenAIGatewayHandler) Embeddings(c *gin.Context) {
 			}()
 			return h.gatewayService.ForwardEmbeddings(c.Request.Context(), c, account, forwardBody, "")
 		}()
+		if service.InferenceExitFailed(c, err) {
+			h.handleStreamingAwareErrorWithCode(c, http.StatusServiceUnavailable, "inference_exit_unavailable", "inference_exit_unavailable", "Inference proxy unavailable", streamStarted || c.Writer.Written(), false)
+			return
+		}
 
 		forwardDurationMs := time.Since(forwardStart).Milliseconds()
 		upstreamLatencyMs, _ := getContextInt64(c, service.OpsUpstreamLatencyMsKey)

@@ -1,0 +1,17 @@
+{
+  "helper_image": "local/sub2api-pool:0.2.33-native-f816c84d3149",
+  "nginx": "openresty",
+  "state_dir": "/home/qlqq/workspace/work/mapi-release",
+  "deployment_dir": "/root/sub2api-pool",
+  "initial_container": "sub2api-pool",
+  "initial_service": "sub2api-pool",
+  "project": "sub2api-pool",
+  "postgres": "sub2api-pool-postgres",
+  "domain": "pool.qlqqx.com",
+  "ports": [
+    48081,
+    48082
+  ],
+  "proxy_file": "/www/sites/pool.qlqqx.com/proxy/root.conf",
+  "image_prefix": "local/sub2api-pool"
+}

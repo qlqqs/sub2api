@@ -1,3 +1,4 @@
+import { effectScope } from 'vue'
 import { describe, it, expect, vi } from 'vitest'
 import {
   useStepUp,
@@ -105,4 +106,30 @@ describe('useStepUp.run', () => {
     expect(isStepUpBlocked(cancelled)).toBe(false)
     expect(isStepUpCancelled({ status: 403, code: 'STEP_UP_REQUIRED' })).toBe(false)
   })
+})
+
+it('does not open verification when an old request rejects after scope disposal', async () => {
+ const scope=effectScope()
+ const controller=scope.run(()=>useStepUp())!
+ let reject!:(error:unknown)=>void
+ const action=vi.fn(()=>new Promise<void>((_,fail)=>{reject=fail}))
+ const pending=controller.run(action).catch(error=>error)
+ scope.stop()
+ reject({status:403,code:'STEP_UP_REQUIRED'})
+ expect(isStepUpCancelled(await pending)).toBe(true)
+ expect(controller.visible.value).toBe(false)
+ expect(action).toHaveBeenCalledTimes(1)
+})
+it('settles a pending verification and refuses to retry after scope disposal', async () => {
+ const scope=effectScope()
+ const controller=scope.run(()=>useStepUp())!
+ const action=vi.fn().mockRejectedValue({status:403,code:'STEP_UP_REQUIRED'})
+ const pending=controller.run(action).catch(error=>error)
+ await Promise.resolve();await Promise.resolve()
+ expect(controller.visible.value).toBe(true)
+ scope.stop()
+ controller.onVerified()
+ expect(isStepUpCancelled(await pending)).toBe(true)
+ expect(action).toHaveBeenCalledTimes(1)
+ expect(controller.visible.value).toBe(false)
 })

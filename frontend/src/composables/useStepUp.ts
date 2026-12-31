@@ -12,7 +12,7 @@
  *   }
  *   // template: <TotpStepUpDialog :controller="stepUp" />
  */
-import { ref } from 'vue'
+import { getCurrentScope, onScopeDispose, ref } from 'vue'
 
 /** Error codes the backend uses to signal step-up state. */
 const STEP_UP_REQUIRED = 'STEP_UP_REQUIRED'
@@ -69,9 +69,12 @@ export function useStepUp() {
   const blockedReason = ref<string>('')
   let resolver: ((ok: boolean) => void) | null = null
   let pendingPrompt: Promise<boolean> | null = null
+  let disposed = false
+  if (getCurrentScope()) onScopeDispose(() => { disposed = true; onCancel() })
 
   /** Open the TOTP dialog and resolve true once a grant is obtained. */
   function prompt(): Promise<boolean> {
+    if (disposed) return Promise.resolve(false)
     if (pendingPrompt) return pendingPrompt
     visible.value = true
     pendingPrompt = new Promise<boolean>((resolve) => {
@@ -102,9 +105,11 @@ export function useStepUp() {
    * distinguish "user changed their mind" from real failures.
    */
   async function run<T>(action: () => Promise<T>): Promise<T> {
+    if (disposed) throw new StepUpCancelledError()
     try {
       return await action()
     } catch (err) {
+      if (disposed) throw new StepUpCancelledError()
       if (isStepUpBlocked(err)) {
         blockedReason.value = markerOf(err)
         throw err
@@ -113,7 +118,7 @@ export function useStepUp() {
         throw err
       }
       const ok = await prompt()
-      if (!ok) {
+      if (!ok || disposed) {
         throw new StepUpCancelledError()
       }
       // Retry once now that the session holds a step-up grant.
